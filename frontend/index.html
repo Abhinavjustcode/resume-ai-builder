@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="ResumeAI — build, analyze, and download an ATS-friendly resume with AI feedback, templates, and a help chatbot." />
 <title>AI Resume Builder & Analyzer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -9,19 +11,31 @@
 </head>
 <body>
 
-<nav>
-  <span class="logo">ResumeAI</span>
+<nav aria-label="Main navigation">
+  <a class="logo" href="index.html" aria-label="ResumeAI home">ResumeAI</a>
   <div>
     <a href="login.html">Login</a>
     <a href="signup.html">Sign Up</a>
   </div>
 </nav>
 
-<div class="hero">
-  <h1>Build & Analyze Your Resume with AI</h1>
-  <p>Create a professional resume and get instant AI feedback to improve it.</p>
-  <a href="signup.html"><button>Get Started Free →</button></a>
-</div>
+<header class="hero">
+  <p class="hero-eyebrow">✨ AI Resume Builder &amp; Analyzer</p>
+  <h1>Build &amp; Analyze Your Resume with AI</h1>
+  <p>Create a professional, ATS-friendly resume, check your score against a real job description, and download it in minutes.</p>
+  <div class="hero-actions">
+    <a class="btn-link primary" href="signup.html">Get Started Free →</a>
+    <a class="btn-link ghost" href="login.html">I already have an account</a>
+  </div>
+  <div class="hero-stats" aria-label="Highlights">
+    <span><strong>8</strong> templates</span><span><strong>ATS</strong> score + keywords</span><span><strong>AI</strong> auto-fill &amp; chat</span><span><strong>PDF</strong> + Word export</span>
+  </div>
+</header>
+<section class="how-it-works" aria-label="How it works">
+  <div><strong>1 · Pick a template</strong><p>ATS-safe or visual designs with real previews.</p></div>
+  <div><strong>2 · Build with AI help</strong><p>Auto-fill from a file, watch the live preview, autosave as you type.</p></div>
+  <div><strong>3 · Analyze &amp; download</strong><p>Get your ATS score, fix missing keywords, export PDF or Word.</p></div>
+</section>
 
 <div class="feature-grid">
   <div class="feature-card">
@@ -31,8 +45,8 @@
   </div>
   <div class="feature-card">
     <span class="emoji">🎨</span>
-    <h4>5 Professional Templates</h4>
-    <p>Modern, Classic, Minimal, Creative, and Executive designs — pick what fits you.</p>
+    <h4>8 Professional Templates</h4>
+    <p>ATS Compact, Classic, Corporate, Minimal, Teal, Modern, Creative, and Executive — pick what fits you.</p>
   </div>
   <div class="feature-card">
     <span class="emoji">📄</span>
@@ -46,5 +60,8 @@
   </div>
 </div>
 
+<footer class="site-footer">ResumeAI · Build, analyze, and download a resume that gets past ATS filters.</footer>
+<script src="js/api.js"></script>
+<script src="js/chat-widget.js"></script>
 </body>
 </html>

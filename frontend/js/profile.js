@@ -37,7 +37,7 @@ async function loadProfile() {
   }
 }
 
-document.getElementById('saveBtn').addEventListener('click', async () => {
+document.getElementById('saveBtn').addEventListener('click', async (e) => {
   const name = document.getElementById('name').value.trim();
   const phone = document.getElementById('phone').value.trim();
   const address = document.getElementById('address').value.trim();
@@ -57,6 +57,9 @@ document.getElementById('saveBtn').addEventListener('click', async () => {
     payload.newPassword = newPassword;
   }
 
+  if (!name) { msgEl.className = 'error'; msgEl.textContent = 'Name cannot be empty.'; return; }
+  if (newPassword && newPassword.length < 6) { msgEl.className = 'error'; msgEl.textContent = 'New password must be at least 6 characters.'; return; }
+  setBusy(e.currentTarget, true, 'Saving…');
   try {
     await apiRequest('/auth/me', 'PUT', payload, true);
     showToast('Profile updated successfully!', 'success');
@@ -65,7 +68,7 @@ document.getElementById('saveBtn').addEventListener('click', async () => {
   } catch (err) {
     msgEl.className = 'error';
     msgEl.textContent = err.message;
-  }
+  } finally { setBusy(e.currentTarget, false); }
 });
 
 // ---------- Saved resumes list ----------
@@ -80,28 +83,32 @@ async function loadResumeList() {
   try {
     const resumes = await apiRequest('/resume/list', 'GET', null, true);
 
-    if (!resumes || resumes.length === 0) {
+    const query = (document.getElementById('resumeSearch')?.value || '').trim().toLowerCase();
+    const visible = query ? resumes.filter((r) => [r.title, r.fullName, r.template, r.targetJobTitle].join(' ').toLowerCase().includes(query)) : resumes;
+    if (!visible || visible.length === 0) {
+      emptyEl.textContent = query ? 'No resumes match your search.' : 'You haven\'t saved any resumes yet. Click "Create New Resume" to get started.';
       emptyEl.style.display = 'block';
       listEl.innerHTML = '';
       return;
     }
     emptyEl.style.display = 'none';
 
-    listEl.innerHTML = resumes.map((r) => {
+    listEl.innerHTML = visible.map((r) => {
       const typeLabel = r.resumeType === 'tailored'
-        ? `Tailored${r.targetJobTitle ? ' — ' + r.targetJobTitle : ''}`
+        ? `Tailored${r.targetJobTitle ? ' — ' + escapeHtml(r.targetJobTitle) : ''}`
         : 'Base';
       const updated = r.updatedAt ? new Date(r.updatedAt).toLocaleString() : '';
       return `
         <div class="resume-summary-card" data-id="${r._id}">
           <div>
-            <strong>${r.title || r.fullName || 'Untitled Resume'}</strong>
-            <p class="hint" style="margin:4px 0 0;">${typeLabel} · Template: ${r.template || 'modern'} ${updated ? '· Updated ' + updated : ''}</p>
+            <strong>${escapeHtml(r.title || r.fullName || 'Untitled Resume')}</strong>
+            <p class="hint" style="margin:4px 0 0;">${typeLabel} · Template: ${escapeHtml(r.template || 'modern')} ${updated ? '· Updated ' + updated : ''}</p>
           </div>
           <div class="rs-actions">
             <button type="button" class="secondary-btn edit-btn">Edit</button>
             <button type="button" class="secondary-btn preview-btn">Preview</button>
             <button type="button" class="secondary-btn download-btn">Download</button>
+            <button type="button" class="secondary-btn duplicate-btn">Duplicate</button>
             <button type="button" class="remove-btn delete-btn">Delete</button>
           </div>
         </div>`;
@@ -130,6 +137,18 @@ async function loadResumeList() {
         }
       });
 
+      card.querySelector('.duplicate-btn').addEventListener('click', async (e) => {
+        setBusy(e.currentTarget, true, 'Copying…');
+        try {
+          const full = await apiRequest(`/resume/${id}`, 'GET', null, true);
+          const { _id, user, createdAt, updatedAt, __v, ...copy } = full;
+          copy.title = (copy.title || 'Untitled Resume') + ' (copy)';
+          await apiRequest('/resume', 'POST', copy, true);
+          showToast('Resume duplicated.', 'success');
+          loadResumeList();
+        } catch (err) { showToast(err.message, 'error'); setBusy(e.currentTarget, false); }
+      });
+
       card.querySelector('.delete-btn').addEventListener('click', async () => {
         if (!confirm('Delete this resume permanently? This cannot be undone.')) return;
         try {
@@ -143,9 +162,12 @@ async function loadResumeList() {
       });
     });
   } catch (err) {
-    console.error(err);
+    listEl.innerHTML = '';
+    emptyEl.style.display = 'block';
+    emptyEl.textContent = 'Could not load your resumes: ' + err.message;
   }
 }
 
+document.getElementById('resumeSearch')?.addEventListener('input', loadResumeList);
 loadProfile();
 loadResumeList();

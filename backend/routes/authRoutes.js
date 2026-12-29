@@ -1,7 +1,3 @@
-// Handles: creating an account (signup), logging in (login),
-// and viewing/updating profile info.
-// You do NOT need to edit this file.
-
 const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcryptjs');
@@ -9,118 +5,94 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const auth = require('../middleware/authMiddleware');
 
-// POST /api/auth/signup
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const clean = (v, max = 300) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+const normalizeEmail = (v) => clean(v, 254).toLowerCase();
+
+function signToken(user) {
+  return jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: '7d' });
+}
+function publicUser(user) {
+  return { id: user._id, name: user.name, email: user.email };
+}
+function serverError(res, err) {
+  console.error('Auth error:', err.message);
+  return res.status(500).json({ message: 'Server error. Please try again.' });
+}
+
 router.post('/signup', async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    const name = clean(req.body?.name, 100);
+    const email = normalizeEmail(req.body?.email);
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    if (!name || !email || !password) return res.status(400).json({ message: 'Name, email and password are all required.' });
+    if (!EMAIL_RE.test(email)) return res.status(400).json({ message: 'Please enter a valid email address.' });
+    if (password.length < 6) return res.status(400).json({ message: 'Password must be at least 6 characters.' });
+    if (password.length > 128) return res.status(400).json({ message: 'Password is too long.' });
 
-    if (!name || !email || !password) {
-      return res.status(400).json({ message: 'Name, email and password are all required' });
-    }
+    const existingUser = await User.findOne({ email }).collation({ locale: 'en', strength: 2 });
+    if (existingUser) return res.status(409).json({ message: 'An account with this email already exists. Try logging in.' });
 
-    const existingUser = await User.findOne({ email });
-    if (existingUser) {
-      return res.status(400).json({ message: 'An account with this email already exists' });
-    }
-
-    const hashedPassword = await bcrypt.hash(password, 10);
-    const user = await User.create({ name, email, password: hashedPassword });
-
-    const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: '7d' });
-
-    res.json({
-      token,
-      user: { id: user._id, name: user.name, email: user.email },
-    });
+    const user = await User.create({ name, email, password: await bcrypt.hash(password, 10) });
+    return res.status(201).json({ token: signToken(user), user: publicUser(user) });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    if (err.code === 11000) return res.status(409).json({ message: 'An account with this email already exists. Try logging in.' });
+    return serverError(res, err);
   }
 });
 
-// POST /api/auth/login
 router.post('/login', async (req, res) => {
   try {
-    const { email, password } = req.body;
-
-    const user = await User.findOne({ email });
-    if (!user) {
-      return res.status(400).json({ message: 'Invalid email or password' });
+    const email = normalizeEmail(req.body?.email);
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    if (!email || !password) return res.status(400).json({ message: 'Email and password are required.' });
+    const user = await User.findOne({ email }).collation({ locale: 'en', strength: 2 });
+    if (!user || !(await bcrypt.compare(password, user.password))) {
+      return res.status(401).json({ message: 'Invalid email or password.' });
     }
-
-    const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) {
-      return res.status(400).json({ message: 'Invalid email or password' });
-    }
-
-    const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: '7d' });
-
-    res.json({
-      token,
-      user: { id: user._id, name: user.name, email: user.email },
-    });
-  } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
-  }
+    return res.json({ token: signToken(user), user: publicUser(user) });
+  } catch (err) { return serverError(res, err); }
 });
 
-// GET /api/auth/me -> get the logged-in user's profile info
 router.get('/me', auth, async (req, res) => {
   try {
     const user = await User.findById(req.userId).select('-password');
-    if (!user) return res.status(404).json({ message: 'User not found' });
-    res.json(user);
-  } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
-  }
+    if (!user) return res.status(404).json({ message: 'User not found.' });
+    return res.json(user);
+  } catch (err) { return serverError(res, err); }
 });
 
-// PUT /api/auth/me -> update profile info (name + master profile fields), and optionally change password
 router.put('/me', auth, async (req, res) => {
   try {
-    const {
-      name, phone, address, linkedin, github, portfolio, industry, masterQualifications,
-      currentPassword, newPassword,
-    } = req.body;
-
     const user = await User.findById(req.userId);
-    if (!user) return res.status(404).json({ message: 'User not found' });
+    if (!user) return res.status(404).json({ message: 'User not found.' });
+    const fields = {
+      name: 100, phone: 40, address: 200, linkedin: 300, github: 300,
+      portfolio: 300, industry: 120, masterQualifications: 8000,
+    };
+    for (const [field, max] of Object.entries(fields)) {
+      if (req.body?.[field] !== undefined) user[field] = clean(req.body[field], max);
+    }
+    if (!user.name) return res.status(400).json({ message: 'Name cannot be empty.' });
 
-    if (name !== undefined) user.name = name;
-    if (phone !== undefined) user.phone = phone;
-    if (address !== undefined) user.address = address;
-    if (linkedin !== undefined) user.linkedin = linkedin;
-    if (github !== undefined) user.github = github;
-    if (portfolio !== undefined) user.portfolio = portfolio;
-    if (industry !== undefined) user.industry = industry;
-    if (masterQualifications !== undefined) user.masterQualifications = masterQualifications;
-
+    const { currentPassword, newPassword } = req.body || {};
     if (newPassword) {
-      if (!currentPassword) {
-        return res.status(400).json({ message: 'Current password is required to set a new password' });
+      if (typeof newPassword !== 'string' || newPassword.length < 6) {
+        return res.status(400).json({ message: 'New password must be at least 6 characters.' });
       }
-      const isMatch = await bcrypt.compare(currentPassword, user.password);
-      if (!isMatch) {
-        return res.status(400).json({ message: 'Current password is incorrect' });
+      if (!currentPassword || !(await bcrypt.compare(currentPassword, user.password))) {
+        return res.status(400).json({ message: 'Current password is incorrect.' });
       }
       user.password = await bcrypt.hash(newPassword, 10);
     }
-
     await user.save();
-    res.json({
-      id: user._id,
-      name: user.name,
-      email: user.email,
-      phone: user.phone,
-      address: user.address,
-      linkedin: user.linkedin,
-      github: user.github,
-      portfolio: user.portfolio,
-      industry: user.industry,
+    return res.json({
+      id: user._id, name: user.name, email: user.email, phone: user.phone,
+      address: user.address, linkedin: user.linkedin, github: user.github,
+      portfolio: user.portfolio, industry: user.industry,
       masterQualifications: user.masterQualifications,
     });
-  } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
-  }
+  } catch (err) { return serverError(res, err); }
 });
 
 module.exports = router;

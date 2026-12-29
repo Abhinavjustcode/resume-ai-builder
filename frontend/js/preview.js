@@ -14,7 +14,7 @@ async function loadAndRender() {
     const data = await loadCurrentResume();
     if (!data || !data._id) {
       msgEl.className = 'error';
-      msgEl.textContent = 'No resume selected. Go to your Profile page and click "Preview" on a saved resume, or start a new one in the Builder.';
+      msgEl.innerHTML = 'No resume selected yet. <a href="builder.html">Start building</a> or open a saved resume from your <a href="profile.html">Profile</a>.';
       return;
     }
     loadedResumeData = data;
@@ -35,3 +35,5 @@ document.getElementById('downloadBtn').addEventListener('click', (e) => {
 });
 
 loadAndRender();
+
+document.getElementById('printBtn')?.addEventListener('click', () => window.print());

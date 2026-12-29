@@ -9,7 +9,7 @@ const cards = document.querySelectorAll('.template-card');
 
 function markSelected() {
   cards.forEach((card) => {
-    card.classList.toggle('selected', card.dataset.template === selectedTemplate);
+    const on = card.dataset.template === selectedTemplate; card.classList.toggle('selected', on); card.setAttribute('aria-pressed', on);
   });
 }
 
@@ -58,10 +58,12 @@ function openFullSizePreview(templateName) {
 }
 
 cards.forEach((card) => {
-  card.addEventListener('click', () => {
-    selectedTemplate = card.dataset.template;
-    markSelected();
-  });
+  card.setAttribute('role', 'button');
+  card.setAttribute('tabindex', '0');
+  card.setAttribute('aria-label', 'Choose ' + card.dataset.template + ' template');
+  const choose = () => { selectedTemplate = card.dataset.template; markSelected(); };
+  card.addEventListener('click', choose);
+  card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(); } });
 });
 
 async function loadCurrentTemplate() {
@@ -76,7 +78,7 @@ async function loadCurrentTemplate() {
   markSelected();
 }
 
-document.getElementById('continueBtn').addEventListener('click', async () => {
+document.getElementById('continueBtn').addEventListener('click', async (e) => { setBusy(e.currentTarget, true, 'Saving choice…');
   const msgEl = document.getElementById('msg');
   try {
     await saveCurrentResume({ template: selectedTemplate });
@@ -84,6 +86,7 @@ document.getElementById('continueBtn').addEventListener('click', async () => {
   } catch (err) {
     msgEl.className = 'error';
     msgEl.textContent = err.message;
+    setBusy(e.currentTarget, false);
   }
 });
 

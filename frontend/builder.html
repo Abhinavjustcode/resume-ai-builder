@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="ResumeAI — build, analyze, and download an ATS-friendly resume with AI feedback, templates, and a help chatbot." />
 <title>Build Resume - ResumeAI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -17,8 +19,8 @@
 </head>
 <body>
 
-<nav>
-  <span class="logo">ResumeAI</span>
+<nav aria-label="Main navigation">
+  <a class="logo" href="index.html" aria-label="ResumeAI home">ResumeAI</a>
   <div>
     <a href="builder.html">Builder</a>
     <a href="templates.html">Templates</a>
@@ -37,6 +39,10 @@
 <div class="builder-page">
   <div class="builder-top">
     <h2>Build your resume</h2>
+    <div class="completion-wrap" aria-label="Resume completion">
+      <div class="completion-head"><strong id="completionLabel">Resume 0% complete</strong><span class="hint" id="completionMissing"></span></div>
+      <div class="completion-track"><div id="completionBar"></div></div>
+    </div>
 
     <div class="type-toggle">
       <span class="hint" style="margin:0;">This resume is a:</span>
@@ -57,6 +63,7 @@
       <label class="field-label" style="margin-top:14px;">Or paste text directly</label>
       <textarea id="importText" placeholder="Paste resume text or LinkedIn profile text here..."></textarea>
       <button type="button" id="importBtn" class="secondary-btn">Auto-fill Form with AI</button>
+      <button type="button" id="sampleDataBtn" class="secondary-btn">Load sample data</button>
       <span id="importStatus" class="hint"></span>
     </div>
   </div>
@@ -143,6 +150,7 @@
 <script src="js/file-import.js"></script>
 <script src="js/resume-templates.js"></script>
 <script src="js/resume-export.js"></script>
+<script src="js/sample-resume-data.js"></script>
 <script src="js/builder.js"></script>
 <script src="js/chat-widget.js"></script>
 </body>

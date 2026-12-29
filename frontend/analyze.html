@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="ResumeAI — build, analyze, and download an ATS-friendly resume with AI feedback, templates, and a help chatbot." />
 <title>Analyze - ResumeAI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -9,8 +11,8 @@
 </head>
 <body>
 
-<nav>
-  <span class="logo">ResumeAI</span>
+<nav aria-label="Main navigation">
+  <a class="logo" href="index.html" aria-label="ResumeAI home">ResumeAI</a>
   <div>
     <a href="builder.html">Builder</a>
     <a href="templates.html">Templates</a>
@@ -24,18 +26,18 @@
     <h2>Analyze your resume with AI</h2>
     <p>Get a real ATS-parseability score, a keyword match against a real job description, and rewritten bullet examples — graded strictly, like a real recruiter would.</p>
   </div>
-  <p id="msg"></p>
+  <p id="msg" role="alert"></p>
 
-  <label class="field-label">Resume text</label>
+  <label class="field-label" for="resumeText">Resume text <span class="hint" id="resumeCount"></span></label>
   <textarea id="resumeText" placeholder="Paste your full resume text here..."></textarea>
 
-  <label class="field-label">Target job title (optional)</label>
+  <label class="field-label" for="jobTitle">Target job title (optional)</label>
   <input type="text" id="jobTitle" placeholder="e.g. Frontend Developer" />
 
-  <label class="field-label">Full job description (optional, but strongly recommended for accurate keyword matching)</label>
+  <label class="field-label" for="jobDescription">Full job description (optional, but strongly recommended for accurate keyword matching)</label>
   <textarea id="jobDescription" placeholder="Paste the full job posting text here for the most accurate ATS match..."></textarea>
 
-  <button id="analyzeBtn">Analyze Resume</button>
+  <div class="analyze-actions"><button id="analyzeBtn">Analyze Resume</button><button type="button" id="sampleBtn" class="secondary-btn">Load sample</button><button type="button" id="clearBtn" class="secondary-btn">Clear</button></div>
 
   <div id="resultBox"></div>
 </div>

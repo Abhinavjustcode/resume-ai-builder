@@ -8,11 +8,16 @@
 const ATS_SAFE_TEMPLATES = ['classic', 'minimal', 'ats-compact', 'corporate'];
 
 function escapeHtml(str) {
-  if (!str) return '';
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+  return String(str ?? '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function safeHref(value) {
+  const raw = String(value || '').trim();
+  if (!raw) return '';
+  if (/^(https?:\/\/|mailto:)/i.test(raw)) return escapeHtml(raw);
+  if (/^[a-z][a-z0-9+.-]*:/i.test(raw)) return '#';
+  return escapeHtml('https://' + raw.replace(/^\/+/, ''));
 }
 
 function listOrEmpty(arr, renderItem) {
@@ -25,7 +30,7 @@ function renderCertList(certs, style = 'plain') {
   return certs.map((c) => {
     const label = [escapeHtml(c.name), c.issuer ? `— ${escapeHtml(c.issuer)}` : ''].filter(Boolean).join(' ');
     const date = c.date ? `<span class="r-muted"> (${escapeHtml(c.date)})</span>` : '';
-    const link = c.link ? ` <a href="${escapeHtml(c.link)}" class="r-link">${escapeHtml(c.link)}</a>` : '';
+    const link = c.link ? ` <a href="${safeHref(c.link)}" class="r-link">${escapeHtml(c.link)}</a>` : '';
     return `<li>${label}${date}${link}</li>`;
   }).join('');
 }
@@ -37,7 +42,7 @@ function renderLinksInline(links) {
 
 function renderLinksList(links) {
   if (!links || links.length === 0) return '';
-  return `<ul>${links.map((l) => `<li>${escapeHtml(l.label)}: <a href="${escapeHtml(l.url)}" class="r-link">${escapeHtml(l.url)}</a></li>`).join('')}</ul>`;
+  return `<ul>${links.map((l) => `<li>${escapeHtml(l.label)}: <a href="${safeHref(l.url)}" class="r-link">${escapeHtml(l.url)}</a></li>`).join('')}</ul>`;
 }
 
 // Renders a project's live-demo / GitHub links as plain inline hyperlinks —
@@ -45,8 +50,8 @@ function renderLinksList(links) {
 // text woven into the line, never a button or badge.
 function renderProjectLinks(p) {
   const parts = [];
-  if (p.link) parts.push(`<a href="${escapeHtml(p.link)}" class="proj-link" target="_blank" rel="noopener">${escapeHtml(p.link)}</a>`);
-  if (p.githubLink) parts.push(`<a href="${escapeHtml(p.githubLink)}" class="proj-link" target="_blank" rel="noopener">${escapeHtml(p.githubLink)}</a>`);
+  if (p.link) parts.push(`<a href="${safeHref(p.link)}" class="proj-link" target="_blank" rel="noopener">${escapeHtml(p.link)}</a>`);
+  if (p.githubLink) parts.push(`<a href="${safeHref(p.githubLink)}" class="proj-link" target="_blank" rel="noopener">${escapeHtml(p.githubLink)}</a>`);
   if (parts.length === 0) return '';
   return ` <span class="proj-links-inline">| ${parts.join(' | ')}</span>`;
 }

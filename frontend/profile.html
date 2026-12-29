@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="ResumeAI — build, analyze, and download an ATS-friendly resume with AI feedback, templates, and a help chatbot." />
 <title>Profile - ResumeAI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -10,8 +12,8 @@
 </head>
 <body>
 
-<nav>
-  <span class="logo">ResumeAI</span>
+<nav aria-label="Main navigation">
+  <a class="logo" href="index.html" aria-label="ResumeAI home">ResumeAI</a>
   <div>
     <a href="builder.html">Builder</a>
     <a href="templates.html">Templates</a>
@@ -89,6 +91,8 @@
   </div>
   <p class="hint">Every resume you save shows up here — build multiple versions tailored to different jobs.</p>
 
+  <label class="field-label" for="resumeSearch">Search saved resumes</label>
+  <input type="search" id="resumeSearch" placeholder="Search by title, template, or target job…" />
   <div id="resumeList"></div>
   <p id="emptyState" class="hint" style="display:none;">You haven't saved any resumes yet. Click "Create New Resume" to get started.</p>
 </div>

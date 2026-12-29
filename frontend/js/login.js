@@ -1,27 +1,28 @@
-// You do NOT need to edit this file.
-
-document.getElementById('toggleEye').addEventListener('click', () => {
+const toggleEye = document.getElementById('toggleEye');
+toggleEye.addEventListener('click', () => {
   const pw = document.getElementById('password');
-  pw.type = pw.type === 'password' ? 'text' : 'password';
+  const show = pw.type === 'password';
+  pw.type = show ? 'text' : 'password';
+  toggleEye.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
 });
 
-document.getElementById('loginBtn').addEventListener('click', async () => {
-  const email = document.getElementById('email').value.trim();
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = document.getElementById('email').value.trim().toLowerCase();
   const password = document.getElementById('password').value;
   const msgEl = document.getElementById('msg');
+  const btn = document.getElementById('loginBtn');
   msgEl.textContent = '';
-
-  if (!email || !password) {
-    msgEl.textContent = 'Please fill in all fields.';
-    return;
-  }
-
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { msgEl.textContent = 'Please enter a valid email address.'; return; }
+  if (!password) { msgEl.textContent = 'Please enter your password.'; return; }
+  setBusy(btn, true, 'Logging in…');
   try {
     const data = await apiRequest('/auth/login', 'POST', { email, password });
     setToken(data.token);
-    clearCurrentResumeId(); // avoid accidentally editing a resume from a previous session
+    clearCurrentResumeId();
     window.location.href = 'profile.html';
   } catch (err) {
     msgEl.textContent = err.message;
+    setBusy(btn, false);
   }
 });

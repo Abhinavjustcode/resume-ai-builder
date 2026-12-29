@@ -78,7 +78,7 @@ function renderSkillChips() {
 
 function addSkill(skill) {
   skill = skill.trim();
-  if (skill && !currentSkills.includes(skill)) {
+  if (skill && !currentSkills.some((s) => s.toLowerCase() === skill.toLowerCase())) {
     currentSkills.push(skill);
     renderSkillChips();
     schedulePreviewUpdate();
@@ -99,12 +99,13 @@ function addLinkRow(data = {}) {
   row.className = 'entry-row';
   row.innerHTML = `
     <div class="grid-2">
-      <input type="text" class="link-label" placeholder="Label (e.g. Portfolio, Behance)" value="${data.label || ''}" />
-      <input type="text" class="link-url" placeholder="https://..." value="${data.url || ''}" />
+      <input type="text" class="link-label" placeholder="Label (e.g. Portfolio, Behance)" />
+      <input type="text" class="link-url" placeholder="https://..." />
     </div>
     <button type="button" class="remove-btn">Remove</button>
   `;
   row.querySelector('.remove-btn').addEventListener('click', () => { row.remove(); schedulePreviewUpdate(); });
+  row.querySelector('.link-label').value=data.label||''; row.querySelector('.link-url').value=data.url||'';
   document.getElementById('linksList').appendChild(row);
 }
 document.getElementById('addLink').addEventListener('click', () => { addLinkRow(); schedulePreviewUpdate(); });
@@ -115,14 +116,15 @@ function addCertificationRow(data = {}) {
   row.className = 'entry-row';
   row.innerHTML = `
     <div class="grid-2">
-      <input type="text" class="cert-name" placeholder="Certification name" value="${data.name || ''}" />
-      <input type="text" class="cert-issuer" placeholder="Issued by (e.g. CompTIA, Coursera)" value="${data.issuer || ''}" />
-      <input type="text" class="cert-date" placeholder="Date (e.g. April 2025)" value="${data.date || ''}" />
-      <input type="text" class="cert-link" placeholder="Verification link (optional)" value="${data.link || ''}" />
+      <input type="text" class="cert-name" placeholder="Certification name" />
+      <input type="text" class="cert-issuer" placeholder="Issued by (e.g. CompTIA, Coursera)" />
+      <input type="text" class="cert-date" placeholder="Date (e.g. April 2025)" />
+      <input type="text" class="cert-link" placeholder="Verification link (optional)" />
     </div>
     <button type="button" class="remove-btn">Remove</button>
   `;
   row.querySelector('.remove-btn').addEventListener('click', () => { row.remove(); schedulePreviewUpdate(); });
+  row.querySelector('.cert-name').value=data.name||''; row.querySelector('.cert-issuer').value=data.issuer||''; row.querySelector('.cert-date').value=data.date||''; row.querySelector('.cert-link').value=data.link||'';
   document.getElementById('certificationsList').appendChild(row);
 }
 document.getElementById('addCertification').addEventListener('click', () => { addCertificationRow(); schedulePreviewUpdate(); });
@@ -133,14 +135,15 @@ function addEducationRow(data = {}) {
   row.className = 'entry-row';
   row.innerHTML = `
     <div class="grid-2">
-      <input type="text" class="edu-degree" placeholder="Degree (e.g. B.Tech Computer Science)" value="${data.degree || ''}" />
-      <input type="text" class="edu-institution" placeholder="Institution name" value="${data.institution || ''}" />
-      <input type="text" class="edu-year" placeholder="Year (e.g. 2022-2026)" value="${data.year || ''}" />
-      <input type="text" class="edu-percentage" placeholder="Percentage / CGPA" value="${data.percentage || ''}" />
+      <input type="text" class="edu-degree" placeholder="Degree (e.g. B.Tech Computer Science)" />
+      <input type="text" class="edu-institution" placeholder="Institution name" />
+      <input type="text" class="edu-year" placeholder="Year (e.g. 2022-2026)" />
+      <input type="text" class="edu-percentage" placeholder="Percentage / CGPA" />
     </div>
     <button type="button" class="remove-btn">Remove</button>
   `;
   row.querySelector('.remove-btn').addEventListener('click', () => { row.remove(); schedulePreviewUpdate(); });
+  row.querySelector('.edu-degree').value=data.degree||''; row.querySelector('.edu-institution').value=data.institution||''; row.querySelector('.edu-year').value=data.year||''; row.querySelector('.edu-percentage').value=data.percentage||'';
   document.getElementById('educationList').appendChild(row);
 }
 
@@ -150,15 +153,16 @@ function addExperienceRow(data = {}) {
   row.className = 'entry-row';
   row.innerHTML = `
     <div class="grid-2">
-      <input type="text" class="exp-company" placeholder="Company name" value="${data.company || ''}" />
-      <input type="text" class="exp-role" placeholder="Role / Title" value="${data.role || ''}" />
-      <input type="text" class="exp-duration" placeholder="Duration (e.g. Jun 2025 - Aug 2025)" value="${data.duration || ''}" />
-      <input type="text" class="exp-location" placeholder="Location (e.g. Remote, City)" value="${data.location || ''}" />
+      <input type="text" class="exp-company" placeholder="Company name" />
+      <input type="text" class="exp-role" placeholder="Role / Title" />
+      <input type="text" class="exp-duration" placeholder="Duration (e.g. Jun 2025 - Aug 2025)" />
+      <input type="text" class="exp-location" placeholder="Location (e.g. Remote, City)" />
     </div>
-    <textarea class="exp-description" placeholder="What did you do? One achievement per line works best">${data.description || ''}</textarea>
+    <textarea class="exp-description" placeholder="What did you do? One achievement per line works best"></textarea>
     <button type="button" class="remove-btn">Remove</button>
   `;
   row.querySelector('.remove-btn').addEventListener('click', () => { row.remove(); schedulePreviewUpdate(); });
+  row.querySelector('.exp-company').value=data.company||''; row.querySelector('.exp-role').value=data.role||''; row.querySelector('.exp-duration').value=data.duration||''; row.querySelector('.exp-location').value=data.location||''; row.querySelector('.exp-description').value=data.description||'';
   document.getElementById('experienceList').appendChild(row);
 }
 
@@ -167,15 +171,16 @@ function addProjectRow(data = {}) {
   const row = document.createElement('div');
   row.className = 'entry-row';
   row.innerHTML = `
-    <input type="text" class="proj-title" placeholder="Project title" value="${data.title || ''}" />
-    <textarea class="proj-description" placeholder="Short description">${data.description || ''}</textarea>
+    <input type="text" class="proj-title" placeholder="Project title" />
+    <textarea class="proj-description" placeholder="Short description"></textarea>
     <div class="grid-2">
-      <input type="text" class="proj-link" placeholder="Live demo / preview link" value="${data.link || ''}" />
-      <input type="text" class="proj-github" placeholder="GitHub / source code link" value="${data.githubLink || ''}" />
+      <input type="text" class="proj-link" placeholder="Live demo / preview link" />
+      <input type="text" class="proj-github" placeholder="GitHub / source code link" />
     </div>
     <button type="button" class="remove-btn">Remove</button>
   `;
   row.querySelector('.remove-btn').addEventListener('click', () => { row.remove(); schedulePreviewUpdate(); });
+  row.querySelector('.proj-title').value=data.title||''; row.querySelector('.proj-description').value=data.description||''; row.querySelector('.proj-link').value=data.link||''; row.querySelector('.proj-github').value=data.githubLink||'';
   document.getElementById('projectsList').appendChild(row);
 }
 
@@ -242,17 +247,62 @@ function collectFormData() {
   };
 }
 
+
+// ---------- Completion progress + autosave ----------
+let autosaveTimer = null;
+let builderReady = false;
+function completionScore(data) {
+  const checks = [
+    ['Full name', !!data.fullName], ['Email', /.+@.+\..+/.test(data.email || '')],
+    ['Phone', !!data.phone], ['Summary', (data.summary || '').length >= 60],
+    ['Experience', data.experience.length > 0], ['Projects', data.projects.length > 0],
+    ['Education', data.education.length > 0], ['5+ skills', data.skills.length >= 5],
+    ['Links', !!(data.linkedin || data.github || data.links.length)],
+  ];
+  const done = checks.filter(([, ok]) => ok).length;
+  return { pct: Math.round((done / checks.length) * 100), missing: checks.filter(([, ok]) => !ok).map(([n]) => n) };
+}
+function updateProgress() {
+  const bar = document.getElementById('completionBar');
+  const label = document.getElementById('completionLabel');
+  const missingEl = document.getElementById('completionMissing');
+  if (!bar || !label) return;
+  const { pct, missing } = completionScore(collectFormData());
+  bar.style.width = pct + '%';
+  label.textContent = `Resume ${pct}% complete`;
+  if (missingEl) missingEl.textContent = missing.length ? `Next: add ${missing.slice(0, 3).join(', ')}` : 'Looking complete — save and download!';
+}
+function scheduleAutosave() {
+  if (!builderReady) return;
+  const status = document.getElementById('msg');
+  if (status) status.textContent = 'Unsaved changes…';
+  clearTimeout(autosaveTimer);
+  autosaveTimer = setTimeout(async () => {
+    try {
+      await saveCurrentResume(collectFormData());
+      if (status) status.textContent = '✓ Autosaved ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    } catch { if (status) status.textContent = 'Autosave failed — click Save to retry.'; }
+  }, 3500);
+}
+function validateForDownload(data) {
+  if (!data.fullName) return 'Add your full name in Basic Info before downloading.';
+  if (!/.+@.+\..+/.test(data.email || '')) return 'Add a valid email in Basic Info before downloading.';
+  return '';
+}
+
 // ---------- Live preview ----------
 let previewTimer = null;
 function schedulePreviewUpdate() {
   clearTimeout(previewTimer);
   previewTimer = setTimeout(() => {
     document.getElementById('resumePreview').innerHTML = renderResumeTemplate(selectedTemplate, collectFormData());
+    updateProgress();
   }, 200);
 }
 
 // Use event delegation so dynamically-added rows also trigger live preview
-document.querySelector('.builder-form-panel').addEventListener('input', schedulePreviewUpdate);
+document.querySelector('.builder-form-panel').addEventListener('input', () => { schedulePreviewUpdate(); scheduleAutosave(); });
+document.querySelector('.builder-top')?.addEventListener('input', () => { schedulePreviewUpdate(); scheduleAutosave(); });
 
 // ---------- File upload (PDF/DOCX/TXT) ----------
 document.getElementById('importFile').addEventListener('change', async (e) => {
@@ -283,6 +333,7 @@ document.getElementById('importBtn').addEventListener('click', async () => {
     return;
   }
   statusEl.textContent = 'AI is reading your text...';
+  const importBtn = document.getElementById('importBtn'); setBusy(importBtn, true, 'Auto-filling…');
 
   try {
     const data = await apiRequest('/ai/extract', 'POST', { rawText }, true);
@@ -319,11 +370,11 @@ document.getElementById('importBtn').addEventListener('click', async () => {
       renderSkillChips();
     }
 
-    statusEl.textContent = 'Done! Review the tabs below and adjust anything needed.';
-    schedulePreviewUpdate();
+    statusEl.textContent = data.notice || 'Done! Review the tabs below and adjust anything needed.';
+    schedulePreviewUpdate(); scheduleAutosave();
   } catch (err) {
     statusEl.textContent = 'Error: ' + err.message;
-  }
+  } finally { setBusy(document.getElementById('importBtn'), false); }
 });
 
 // ---------- Load existing resume ----------
@@ -366,6 +417,7 @@ async function loadResume() {
   if (!jobCategorySelect.value) renderSkillSuggestions();
 
   schedulePreviewUpdate();
+  builderReady = true;
 }
 
 document.getElementById('newResumeBtn').addEventListener('click', () => {
@@ -376,17 +428,22 @@ document.getElementById('newResumeBtn').addEventListener('click', () => {
 });
 
 // ---------- Save ----------
-document.getElementById('saveBtn').addEventListener('click', async () => {
+document.getElementById('saveBtn').addEventListener('click', async (e) => {
+  const data = collectFormData();
+  if (!data.fullName && !data.email && !data.summary) { showToast('Add at least your name, email, or summary before saving.', 'error'); return; }
+  setBusy(e.currentTarget, true, 'Saving…');
   try {
-    await saveCurrentResume(collectFormData());
+    await saveCurrentResume(data);
+    document.getElementById('msg').textContent = '✓ Saved ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     showToast('Resume saved successfully!', 'success');
-  } catch (err) {
-    showToast(err.message, 'error');
-  }
+  } catch (err) { showToast(err.message, 'error'); }
+  finally { setBusy(e.currentTarget, false); }
 });
 
 // ---------- Download (PDF or Word, via dropdown) ----------
 document.getElementById('downloadBtn').addEventListener('click', (e) => {
+  const problem = validateForDownload(collectFormData());
+  if (problem) { showToast(problem, 'error'); return; }
   showDownloadMenu(e.currentTarget, selectedTemplate, collectFormData);
 });
 
@@ -403,6 +460,28 @@ document.getElementById('fullscreenBtn').addEventListener('click', () => {
   function close() { overlay.remove(); }
   document.getElementById('closeFullscreen').addEventListener('click', close);
   overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+});
+
+document.getElementById('sampleDataBtn')?.addEventListener('click', () => {
+  if (!confirm('Load sample data into the form? Your saved resume will not change until you click Save.')) return;
+  const s = SAMPLE_RESUME_DATA;
+  document.getElementById('fullName').value = s.fullName;
+  document.getElementById('email').value = s.email;
+  document.getElementById('phone').value = s.phone;
+  document.getElementById('address').value = s.address;
+  document.getElementById('linkedin').value = s.linkedin;
+  document.getElementById('github').value = s.github;
+  document.getElementById('summary').value = s.summary;
+  jobCategorySelect.value = s.jobCategory;
+  renderSkillSuggestions();
+  currentSkills = [...s.skills]; renderSkillChips();
+  document.getElementById('educationList').innerHTML = ''; s.education.forEach(addEducationRow);
+  document.getElementById('experienceList').innerHTML = ''; s.experience.forEach(addExperienceRow);
+  document.getElementById('projectsList').innerHTML = ''; s.projects.forEach(addProjectRow);
+  document.getElementById('certificationsList').innerHTML = ''; s.certifications.forEach(addCertificationRow);
+  document.getElementById('linksList').innerHTML = ''; s.links.forEach(addLinkRow);
+  schedulePreviewUpdate();
+  showToast('Sample data loaded — edit it to make it yours.', 'info');
 });
 
 loadResume();

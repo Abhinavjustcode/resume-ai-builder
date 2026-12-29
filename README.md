@@ -132,3 +132,15 @@ Since one server now handles both frontend and backend, you only need ONE deploy
 ## If something breaks
 Copy the exact error message from your terminal or browser console and ask me —
 I can tell you exactly which line to fix.
+
+
+## 2026 improvement pass
+
+- AI models migrated from retired Groq Llama models to `openai/gpt-oss-120b` (ATS analysis + auto-fill) and `openai/gpt-oss-20b` (chatbot), with timeouts, JSON mode, rate limiting, and deterministic local fallbacks so ATS/chat/extract still return useful results if the AI service is unavailable.
+- Chatbot works for guests and logged-in users, with quick suggestions, typing indicator, short conversation history, and retry.
+- ATS analyzer shows a verdict, matched + missing keywords, score breakdown, sample/clear actions, and copyable suggestions.
+- Builder has a completion progress bar, autosave after the first save, sample-data loading, and download validation.
+- Security/robustness: escaped user/AI content, safe links, auth/resume input validation, resume field allowlisting, JSON API 404s, security headers, and `GET /api/health`.
+- Responsive/accessible UI polish: viewport support, focus states, loading states, mobile layouts, and reduced-motion support.
+
+Environment variables (Vercel or `backend/.env` locally, never commit `.env`): `MONGO_URI`, `JWT_SECRET`, `GROQ_API_KEY`. Optional: `GROQ_MODEL`, `GROQ_CHAT_MODEL`. MongoDB Atlas Network Access must allow Vercel (`0.0.0.0/0`) for serverless deployments.

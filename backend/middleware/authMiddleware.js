@@ -1,23 +1,27 @@
-// This "guard" checks if a request has a valid login token before
-// letting it reach protected routes (like saving a resume).
-// You do NOT need to edit this file.
-
 const jwt = require('jsonwebtoken');
 
-module.exports = function (req, res, next) {
-  const authHeader = req.headers.authorization; // expects "Bearer <token>"
-
-  if (!authHeader) {
-    return res.status(401).json({ message: 'No token provided, access denied' });
-  }
-
-  const token = authHeader.split(' ')[1];
-
+function verifyToken(req) {
+  const authHeader = req.headers.authorization || '';
+  const [scheme, token] = authHeader.split(' ');
+  if (scheme !== 'Bearer' || !token || !process.env.JWT_SECRET) return null;
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.userId = decoded.userId; // attach userId so routes know who's asking
-    next();
-  } catch (err) {
-    res.status(401).json({ message: 'Invalid or expired token' });
-  }
+    return decoded.userId ? String(decoded.userId) : null;
+  } catch { return null; }
+}
+
+function auth(req, res, next) {
+  const userId = verifyToken(req);
+  if (!userId) return res.status(401).json({ message: 'Your session has expired. Please log in again.' });
+  req.userId = userId;
+  return next();
+}
+
+// For public chatbot use: attach the user when a valid token is present,
+// but do not block guests.
+auth.optional = function optionalAuth(req, res, next) {
+  req.userId = verifyToken(req);
+  return next();
 };
+
+module.exports = auth;
