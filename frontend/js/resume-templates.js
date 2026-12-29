@@ -1,0 +1,543 @@
+// These functions turn saved resume data into HTML for each template design.
+// You CAN edit colors/fonts here later if you want to tweak the look,
+// but you don't need to touch this to get things working.
+
+// Which templates are safe to submit through automated ATS job portals
+// (single column, plain text, no icons/tables) vs which are best for
+// networking/portfolio use where a human will actually open the PDF.
+const ATS_SAFE_TEMPLATES = ['classic', 'minimal', 'ats-compact', 'corporate'];
+
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function listOrEmpty(arr, renderItem) {
+  if (!arr || arr.length === 0) return '';
+  return arr.map(renderItem).join('');
+}
+
+function renderCertList(certs, style = 'plain') {
+  if (!certs || certs.length === 0) return '';
+  return certs.map((c) => {
+    const label = [escapeHtml(c.name), c.issuer ? `— ${escapeHtml(c.issuer)}` : ''].filter(Boolean).join(' ');
+    const date = c.date ? `<span class="r-muted"> (${escapeHtml(c.date)})</span>` : '';
+    const link = c.link ? ` <a href="${escapeHtml(c.link)}" class="r-link">${escapeHtml(c.link)}</a>` : '';
+    return `<li>${label}${date}${link}</li>`;
+  }).join('');
+}
+
+function renderLinksInline(links) {
+  if (!links || links.length === 0) return '';
+  return links.map((l) => `${escapeHtml(l.label)}: ${escapeHtml(l.url)}`).join(' &nbsp;|&nbsp; ');
+}
+
+function renderLinksList(links) {
+  if (!links || links.length === 0) return '';
+  return `<ul>${links.map((l) => `<li>${escapeHtml(l.label)}: <a href="${escapeHtml(l.url)}" class="r-link">${escapeHtml(l.url)}</a></li>`).join('')}</ul>`;
+}
+
+// Renders a project's live-demo / GitHub links as plain inline hyperlinks —
+// same as how a real (LaTeX-style) resume presents links: small clickable
+// text woven into the line, never a button or badge.
+function renderProjectLinks(p) {
+  const parts = [];
+  if (p.link) parts.push(`<a href="${escapeHtml(p.link)}" class="proj-link" target="_blank" rel="noopener">${escapeHtml(p.link)}</a>`);
+  if (p.githubLink) parts.push(`<a href="${escapeHtml(p.githubLink)}" class="proj-link" target="_blank" rel="noopener">${escapeHtml(p.githubLink)}</a>`);
+  if (parts.length === 0) return '';
+  return ` <span class="proj-links-inline">| ${parts.join(' | ')}</span>`;
+}
+
+// ---------- MODERN template: dark sidebar + white main area ----------
+function renderModernTemplate(data) {
+  const skills = listOrEmpty(data.skills, (s) => `<li>${escapeHtml(s)}</li>`);
+  const certs = renderCertList(data.certifications);
+
+  const education = listOrEmpty(data.education, (e) => `
+    <div class="r-item">
+      <strong>${escapeHtml(e.degree)}</strong>
+      <div>${escapeHtml(e.institution)} ${e.year ? '· ' + escapeHtml(e.year) : ''}</div>
+      ${e.percentage ? `<div>${escapeHtml(e.percentage)}</div>` : ''}
+    </div>`);
+
+  const experience = listOrEmpty(data.experience, (e) => `
+    <div class="r-item">
+      <strong>${escapeHtml(e.role)}</strong> — ${escapeHtml(e.company)}
+      <div class="r-muted">${escapeHtml(e.duration)} ${e.location ? '· ' + escapeHtml(e.location) : ''}</div>
+      <div>${escapeHtml(e.description)}</div>
+    </div>`);
+
+  const projects = listOrEmpty(data.projects, (p) => `
+    <div class="r-item">
+      <strong>${escapeHtml(p.title)}</strong>
+      <div>${escapeHtml(p.description)}</div>
+      ${renderProjectLinks(p)}
+    </div>`);
+
+  return `
+  <div style="display:flex; font-family:Arial, sans-serif; min-height:600px;">
+    <div style="background:#1e2a4a; color:white; width:32%; padding:28px;">
+      <h2 style="margin:0 0 4px;">${escapeHtml(data.fullName)}</h2>
+      <p style="opacity:0.8; margin-bottom:20px;">${escapeHtml(data.jobCategory)}</p>
+
+      <h4 style="border-bottom:1px solid rgba(255,255,255,0.3); padding-bottom:4px;">Contact</h4>
+      <p style="font-size:13px; line-height:1.8;">
+        ${data.email ? `<i class="fa-solid fa-envelope" style="width:16px;"></i> ${escapeHtml(data.email)}<br/>` : ''}
+        ${data.phone ? `<i class="fa-solid fa-phone" style="width:16px;"></i> ${escapeHtml(data.phone)}<br/>` : ''}
+        ${data.address ? `<i class="fa-solid fa-location-dot" style="width:16px;"></i> ${escapeHtml(data.address)}<br/>` : ''}
+        ${data.linkedin ? `<i class="fa-brands fa-linkedin" style="width:16px;"></i> ${escapeHtml(data.linkedin)}<br/>` : ''}
+        ${data.github ? `<i class="fa-brands fa-github" style="width:16px;"></i> ${escapeHtml(data.github)}<br/>` : ''}
+        ${(data.links || []).map(l => l.url ? `<i class="fa-solid fa-link" style="width:16px;"></i> ${escapeHtml(l.url)}<br/>` : '').join('')}
+      </p>
+
+      <h4 style="border-bottom:1px solid rgba(255,255,255,0.3); padding-bottom:4px; margin-top:20px;">Skills</h4>
+      <ul style="font-size:13px; padding-left:18px;">${skills}</ul>
+
+      ${certs ? `<h4 style="border-bottom:1px solid rgba(255,255,255,0.3); padding-bottom:4px; margin-top:20px;">Certifications</h4><ul style="font-size:13px; padding-left:18px;">${certs}</ul>` : ''}
+    </div>
+
+    <div style="width:68%; padding:28px; color:#1e2430;">
+      <h4 style="color:#1e2a4a;">Summary</h4>
+      <p>${escapeHtml(data.summary)}</p>
+
+      <h4 style="color:#1e2a4a; margin-top:20px;">Experience</h4>
+      ${experience || '<p class="r-muted">—</p>'}
+
+      <h4 style="color:#1e2a4a; margin-top:20px;">Education</h4>
+      ${education || '<p class="r-muted">—</p>'}
+
+      ${projects ? `<h4 style="color:#1e2a4a; margin-top:20px;">Projects</h4>${projects}` : ''}
+    </div>
+  </div>
+  <style>.r-item{margin-bottom:12px;} .r-muted{color:#888; font-size:13px;} .r-link{color:inherit;}</style>
+  `;
+}
+
+// ---------- CLASSIC template: traditional, top header, black & white (ATS SAFE) ----------
+function renderClassicTemplate(data) {
+  const skills = (data.skills || []).join(' • ');
+  const certs = renderCertList(data.certifications);
+
+  const education = listOrEmpty(data.education, (e) => `
+    <div class="r-item">
+      <strong>${escapeHtml(e.degree)}</strong>, ${escapeHtml(e.institution)}
+      <div class="r-muted">${escapeHtml(e.year)} ${e.percentage ? '· ' + escapeHtml(e.percentage) : ''}</div>
+    </div>`);
+
+  const experience = listOrEmpty(data.experience, (e) => `
+    <div class="r-item">
+      <strong>${escapeHtml(e.role)}</strong>, ${escapeHtml(e.company)} ${e.location ? '(' + escapeHtml(e.location) + ')' : ''}
+      <div class="r-muted">${escapeHtml(e.duration)}</div>
+      <div>${escapeHtml(e.description)}</div>
+    </div>`);
+
+  const projects = listOrEmpty(data.projects, (p) => `
+    <div class="r-item">
+      <strong>${escapeHtml(p.title)}:</strong> ${escapeHtml(p.description)}
+      ${renderProjectLinks(p)}
+    </div>`);
+
+  return `
+  <div style="font-family:'Times New Roman', serif; padding:30px; color:#111;">
+    <div style="text-align:center; border-bottom:2px solid #111; padding-bottom:14px; margin-bottom:16px;">
+      <h1 style="margin:0;">${escapeHtml(data.fullName)}</h1>
+      <p style="margin:4px 0;">${escapeHtml(data.jobCategory)}</p>
+      <p style="font-size:13px;">${escapeHtml(data.email)} | ${escapeHtml(data.phone)} | ${escapeHtml(data.address)} ${data.linkedin ? '| ' + escapeHtml(data.linkedin) : ''}</p>
+      ${renderLinksInline(data.links) ? `<p style="font-size:13px;">${renderLinksInline(data.links)}</p>` : ''}
+    </div>
+
+    <h3 style="border-bottom:1px solid #999;">Professional Summary</h3>
+    <p>${escapeHtml(data.summary)}</p>
+
+    <h3 style="border-bottom:1px solid #999;">Experience</h3>
+    ${experience || '<p class="r-muted">—</p>'}
+
+    <h3 style="border-bottom:1px solid #999;">Education</h3>
+    ${education || '<p class="r-muted">—</p>'}
+
+    ${projects ? `<h3 style="border-bottom:1px solid #999;">Projects</h3>${projects}` : ''}
+
+    <h3 style="border-bottom:1px solid #999;">Skills</h3>
+    <p>${escapeHtml(skills)}</p>
+
+    ${certs ? `<h3 style="border-bottom:1px solid #999;">Certifications</h3><ul>${certs}</ul>` : ''}
+  </div>
+  <style>.r-item{margin-bottom:10px;} .r-muted{color:#555; font-size:13px;} .r-link{color:#111;}</style>
+  `;
+}
+
+// ---------- MINIMAL template: clean single column (ATS SAFE) ----------
+function renderMinimalTemplate(data) {
+  const skills = listOrEmpty(data.skills, (s) => `<span class="min-tag">${escapeHtml(s)}</span>`);
+  const certs = renderCertList(data.certifications);
+
+  const education = listOrEmpty(data.education, (e) => `
+    <div class="r-item">
+      <div style="display:flex; justify-content:space-between;">
+        <strong>${escapeHtml(e.degree)}</strong><span class="r-muted">${escapeHtml(e.year)}</span>
+      </div>
+      <div class="r-muted">${escapeHtml(e.institution)} ${e.percentage ? '· ' + escapeHtml(e.percentage) : ''}</div>
+    </div>`);
+
+  const experience = listOrEmpty(data.experience, (e) => `
+    <div class="r-item">
+      <div style="display:flex; justify-content:space-between;">
+        <strong>${escapeHtml(e.role)} · ${escapeHtml(e.company)}</strong><span class="r-muted">${escapeHtml(e.duration)}</span>
+      </div>
+      <div>${escapeHtml(e.description)}</div>
+    </div>`);
+
+  const projects = listOrEmpty(data.projects, (p) => `
+    <div class="r-item"><strong>${escapeHtml(p.title)}</strong> — ${escapeHtml(p.description)}${renderProjectLinks(p)}</div>`);
+
+  return `
+  <div style="font-family:'Helvetica', Arial, sans-serif; padding:30px; color:#222;">
+    <h1 style="margin:0; font-weight:300; letter-spacing:1px;">${escapeHtml(data.fullName)}</h1>
+    <p style="color:#666; margin-top:2px;">${escapeHtml(data.jobCategory)} &nbsp;|&nbsp; ${escapeHtml(data.email)} &nbsp;|&nbsp; ${escapeHtml(data.phone)}</p>
+    ${renderLinksInline(data.links) ? `<p style="color:#666; font-size:13px;">${renderLinksInline(data.links)}</p>` : ''}
+    <hr style="margin:16px 0; border:none; border-top:1px solid #eee;" />
+
+    <p>${escapeHtml(data.summary)}</p>
+
+    <h4 style="text-transform:uppercase; letter-spacing:1px; color:#999; margin-top:24px;">Experience</h4>
+    ${experience || ''}
+
+    <h4 style="text-transform:uppercase; letter-spacing:1px; color:#999; margin-top:24px;">Education</h4>
+    ${education || ''}
+
+    ${projects ? `<h4 style="text-transform:uppercase; letter-spacing:1px; color:#999; margin-top:24px;">Projects</h4>${projects}` : ''}
+
+    <h4 style="text-transform:uppercase; letter-spacing:1px; color:#999; margin-top:24px;">Skills</h4>
+    <div>${skills}</div>
+
+    ${certs ? `<h4 style="text-transform:uppercase; letter-spacing:1px; color:#999; margin-top:24px;">Certifications</h4><ul>${certs}</ul>` : ''}
+  </div>
+  <style>
+    .r-item{margin-bottom:14px;}
+    .r-muted{color:#999; font-size:13px;}
+    .r-link{color:#222;}
+    .min-tag{display:inline-block; background:#f2f2f2; padding:4px 10px; margin:0 6px 6px 0; border-radius:4px; font-size:13px;}
+  </style>
+  `;
+}
+
+// ---------- CREATIVE template: colorful gradient header ----------
+function renderCreativeTemplate(data) {
+  const skills = listOrEmpty(data.skills, (s) => `<span class="cr-tag">${escapeHtml(s)}</span>`);
+  const certs = renderCertList(data.certifications);
+
+  const education = listOrEmpty(data.education, (e) => `
+    <div class="r-item">
+      <strong>${escapeHtml(e.degree)}</strong>
+      <div class="r-muted">${escapeHtml(e.institution)} ${e.year ? '· ' + escapeHtml(e.year) : ''} ${e.percentage ? '· ' + escapeHtml(e.percentage) : ''}</div>
+    </div>`);
+
+  const experience = listOrEmpty(data.experience, (e) => `
+    <div class="r-item">
+      <strong>${escapeHtml(e.role)}</strong> @ ${escapeHtml(e.company)}
+      <div class="r-muted">${escapeHtml(e.duration)}</div>
+      <div>${escapeHtml(e.description)}</div>
+    </div>`);
+
+  const projects = listOrEmpty(data.projects, (p) => `
+    <div class="r-item">
+      <strong>${escapeHtml(p.title)}</strong>
+      <div>${escapeHtml(p.description)}</div>
+      ${renderProjectLinks(p)}
+    </div>`);
+
+  return `
+  <div style="font-family:'Poppins', Arial, sans-serif; color:#222;">
+    <div style="background:linear-gradient(135deg,#FF6EC7 0%, #6C5CE7 50%, #00D9C0 100%); padding:36px 30px; color:white;">
+      <h1 style="margin:0; font-size:30px;">${escapeHtml(data.fullName)}</h1>
+      <p style="opacity:0.95; margin-top:4px;">${escapeHtml(data.jobCategory)}</p>
+      <p style="font-size:13px; opacity:0.9; margin-top:10px;">${escapeHtml(data.email)} &nbsp;|&nbsp; ${escapeHtml(data.phone)} &nbsp;|&nbsp; ${escapeHtml(data.address)}</p>
+    </div>
+    <div style="padding:28px 30px;">
+      <p style="font-size:15px;">${escapeHtml(data.summary)}</p>
+
+      <h4 style="color:#6C5CE7; margin-top:22px;">Skills</h4>
+      <div>${skills}</div>
+
+      <h4 style="color:#6C5CE7; margin-top:22px;">Experience</h4>
+      ${experience || '<p class="r-muted">—</p>'}
+
+      <h4 style="color:#6C5CE7; margin-top:22px;">Education</h4>
+      ${education || '<p class="r-muted">—</p>'}
+
+      ${projects ? `<h4 style="color:#6C5CE7; margin-top:22px;">Projects</h4>${projects}` : ''}
+
+      ${certs ? `<h4 style="color:#6C5CE7; margin-top:22px;">Certifications</h4><ul>${certs}</ul>` : ''}
+    </div>
+  </div>
+  <style>
+    .r-item{margin-bottom:12px;}
+    .r-muted{color:#888; font-size:13px;}
+    .r-link{color:#6C5CE7;}
+    .cr-tag{display:inline-block; background:#f5f3ff; color:#6C5CE7; padding:5px 12px; margin:0 6px 6px 0; border-radius:16px; font-size:13px; font-weight:500;}
+  </style>
+  `;
+}
+
+// ---------- EXECUTIVE template: elegant serif with gold accent line ----------
+function renderExecutiveTemplate(data) {
+  const skills = (data.skills || []).join('   ·   ');
+  const certs = renderCertList(data.certifications);
+
+  const education = listOrEmpty(data.education, (e) => `
+    <div class="r-item">
+      <div style="display:flex; justify-content:space-between;">
+        <strong>${escapeHtml(e.degree)}</strong><span class="r-muted">${escapeHtml(e.year)}</span>
+      </div>
+      <div class="r-muted">${escapeHtml(e.institution)} ${e.percentage ? '· ' + escapeHtml(e.percentage) : ''}</div>
+    </div>`);
+
+  const experience = listOrEmpty(data.experience, (e) => `
+    <div class="r-item">
+      <div style="display:flex; justify-content:space-between;">
+        <strong>${escapeHtml(e.role)}, ${escapeHtml(e.company)}</strong><span class="r-muted">${escapeHtml(e.duration)}</span>
+      </div>
+      <div>${escapeHtml(e.description)}</div>
+    </div>`);
+
+  const projects = listOrEmpty(data.projects, (p) => `
+    <div class="r-item"><strong>${escapeHtml(p.title)}</strong> — ${escapeHtml(p.description)}${renderProjectLinks(p)}</div>`);
+
+  return `
+  <div style="font-family:'Georgia', 'Times New Roman', serif; padding:36px; color:#1a1a2e;">
+    <div style="text-align:center;">
+      <h1 style="margin:0; letter-spacing:2px; font-weight:400;">${escapeHtml((data.fullName || '').toUpperCase())}</h1>
+      <p style="color:#666; letter-spacing:1px; margin-top:4px;">${escapeHtml(data.jobCategory)}</p>
+    </div>
+    <div style="height:3px; background:linear-gradient(90deg, transparent, #d4af37, transparent); margin:18px 0;"></div>
+    <p style="text-align:center; font-size:13px; color:#666;">${escapeHtml(data.email)} &nbsp;•&nbsp; ${escapeHtml(data.phone)} &nbsp;•&nbsp; ${escapeHtml(data.address)}</p>
+
+    <h3 style="margin-top:26px; letter-spacing:1px; color:#8a6d1f; font-weight:400; text-transform:uppercase; font-size:15px;">Profile</h3>
+    <p>${escapeHtml(data.summary)}</p>
+
+    <h3 style="margin-top:22px; letter-spacing:1px; color:#8a6d1f; font-weight:400; text-transform:uppercase; font-size:15px;">Experience</h3>
+    ${experience || '<p class="r-muted">—</p>'}
+
+    <h3 style="margin-top:22px; letter-spacing:1px; color:#8a6d1f; font-weight:400; text-transform:uppercase; font-size:15px;">Education</h3>
+    ${education || '<p class="r-muted">—</p>'}
+
+    ${projects ? `<h3 style="margin-top:22px; letter-spacing:1px; color:#8a6d1f; font-weight:400; text-transform:uppercase; font-size:15px;">Projects</h3>${projects}` : ''}
+
+    <h3 style="margin-top:22px; letter-spacing:1px; color:#8a6d1f; font-weight:400; text-transform:uppercase; font-size:15px;">Skills</h3>
+    <p>${escapeHtml(skills)}</p>
+
+    ${certs ? `<h3 style="margin-top:22px; letter-spacing:1px; color:#8a6d1f; font-weight:400; text-transform:uppercase; font-size:15px;">Certifications</h3><ul>${certs}</ul>` : ''}
+  </div>
+  <style>.r-item{margin-bottom:12px;} .r-muted{color:#777; font-size:13px;} .r-link{color:#8a6d1f;}</style>
+  `;
+}
+
+// ---------- ATS COMPACT template: "Jake's Resume" style — the most parser-safe
+// layout there is: plain text, right-aligned dates, no color, no columns.
+function renderAtsCompactTemplate(data) {
+  const skills = (data.skills || []).join(', ');
+  const certs = renderCertList(data.certifications);
+
+  const education = listOrEmpty(data.education, (e) => `
+    <div class="r-item">
+      <div style="display:flex; justify-content:space-between;">
+        <strong>${escapeHtml(e.institution)}</strong><span>${escapeHtml(e.year)}</span>
+      </div>
+      <div style="display:flex; justify-content:space-between;">
+        <em>${escapeHtml(e.degree)}</em><span>${escapeHtml(e.percentage)}</span>
+      </div>
+    </div>`);
+
+  const experience = listOrEmpty(data.experience, (e) => `
+    <div class="r-item">
+      <div style="display:flex; justify-content:space-between;">
+        <strong>${escapeHtml(e.company)}</strong><span>${escapeHtml(e.duration)}</span>
+      </div>
+      <div style="display:flex; justify-content:space-between;">
+        <em>${escapeHtml(e.role)}</em><span>${escapeHtml(e.location)}</span>
+      </div>
+      <ul style="margin-top:3px;">${(e.description || '').split('\n').filter(Boolean).map(line => `<li>${escapeHtml(line)}</li>`).join('') || `<li>${escapeHtml(e.description)}</li>`}</ul>
+    </div>`);
+
+  const projects = listOrEmpty(data.projects, (p) => `
+    <div class="r-item">
+      <div style="display:flex; justify-content:space-between;">
+        <strong>${escapeHtml(p.title)}</strong>
+        <span class="ac-contact">${renderProjectLinks(p).replace(/^ /, '')}</span>
+      </div>
+      <ul style="margin-top:3px;"><li>${escapeHtml(p.description)}</li></ul>
+    </div>`);
+
+  const contactParts = [];
+  if (data.phone) contactParts.push(`<span class="ac-contact-item"><i class="fa-solid fa-phone"></i> ${escapeHtml(data.phone)}</span>`);
+  if (data.email) contactParts.push(`<span class="ac-contact-item"><i class="fa-solid fa-envelope"></i> ${escapeHtml(data.email)}</span>`);
+  if (data.linkedin) contactParts.push(`<span class="ac-contact-item"><i class="fa-brands fa-linkedin"></i> ${escapeHtml(data.linkedin)}</span>`);
+  if (data.github) contactParts.push(`<span class="ac-contact-item"><i class="fa-brands fa-github"></i> ${escapeHtml(data.github)}</span>`);
+  (data.links || []).forEach((l) => {
+    if (l.url) contactParts.push(`<span class="ac-contact-item"><i class="fa-solid fa-link"></i> ${escapeHtml(l.url)}</span>`);
+  });
+
+  return `
+  <div style="font-family:'Helvetica', Arial, sans-serif; padding:34px; color:#000; font-size:13px; line-height:1.32;">
+    <div style="text-align:center;">
+      <h1 style="margin:0; font-size:26px; letter-spacing:0.5px;">${escapeHtml(data.fullName)}</h1>
+      <p class="ac-contact" style="margin-top:5px;">${contactParts.join(' &nbsp;|&nbsp; ')}</p>
+    </div>
+
+    ${data.summary ? `<h3 class="ac-head">Summary</h3><p>${escapeHtml(data.summary)}</p>` : ''}
+
+    <h3 class="ac-head">Education</h3>
+    ${education || '<p>—</p>'}
+
+    <h3 class="ac-head">Experience</h3>
+    ${experience || '<p>—</p>'}
+
+    ${projects ? `<h3 class="ac-head">Projects</h3>${projects}` : ''}
+
+    <h3 class="ac-head">Technical Skills</h3>
+    <p><strong>Skills:</strong> ${escapeHtml(skills)}</p>
+
+    ${certs ? `<h3 class="ac-head">Certifications</h3><ul>${certs}</ul>` : ''}
+  </div>
+  <style>
+    .ac-head{ border-bottom:1px solid #000; margin-top:14px; margin-bottom:5px; font-size:13.5px; text-transform:uppercase; letter-spacing:0.5px; }
+    .ac-contact{ font-size:11.5px; color:#222; }
+    .ac-contact-item i{ color:#555; margin-right:2px; }
+    .r-item{margin-bottom:8px;}
+    .r-link{color:#000;}
+    ul{margin:0; padding-left:18px;}
+    li{margin-bottom:1px;}
+    ul{margin:0; padding-left:18px;}
+  </style>
+  `;
+}
+
+// ---------- CORPORATE template: blue headers, boxed border, right-aligned contact
+function renderCorporateTemplate(data) {
+  const skills = (data.skills || []).join(' • ');
+  const certs = renderCertList(data.certifications);
+
+  const education = listOrEmpty(data.education, (e) => `
+    <div class="r-item">
+      <strong>${escapeHtml(e.degree)}</strong> — ${escapeHtml(e.institution)}${e.year ? ', ' + escapeHtml(e.year) : ''}
+    </div>`);
+
+  const experience = listOrEmpty(data.experience, (e) => `
+    <div class="r-item">
+      <div style="display:flex; justify-content:space-between;">
+        <strong style="color:#1a4d8f;">${escapeHtml(e.company)}, ${escapeHtml(e.role)}</strong>
+        <span class="r-muted">${escapeHtml(e.duration)}</span>
+      </div>
+      <ul style="margin-top:4px;">${(e.description || '').split('\n').filter(Boolean).map(line => `<li>${escapeHtml(line)}</li>`).join('') || `<li>${escapeHtml(e.description)}</li>`}</ul>
+    </div>`);
+
+  const projects = listOrEmpty(data.projects, (p) => `
+    <div class="r-item"><strong>${escapeHtml(p.title)}:</strong> ${escapeHtml(p.description)}${renderProjectLinks(p)}</div>`);
+
+  return `
+  <div style="font-family:Arial, sans-serif; padding:0; border:1px solid #1a4d8f; color:#1a1a1a;">
+    <div style="padding:24px 28px; display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #1a4d8f;">
+      <h2 style="margin:0; color:#1a4d8f;">${escapeHtml(data.fullName)}</h2>
+      <div style="text-align:right; font-size:12.5px;">
+        <div>Email: ${escapeHtml(data.email)}</div>
+        <div>Phone: ${escapeHtml(data.phone)}</div>
+        ${data.linkedin ? `<div>LinkedIn: ${escapeHtml(data.linkedin)}</div>` : ''}
+      </div>
+    </div>
+    <div style="padding:24px 28px;">
+      <h3 class="co-head">Professional Summary</h3>
+      <p>${escapeHtml(data.summary)}</p>
+
+      <h3 class="co-head">Education</h3>
+      ${education || '<p class="r-muted">—</p>'}
+
+      <h3 class="co-head">Work Experience</h3>
+      ${experience || '<p class="r-muted">—</p>'}
+
+      ${projects ? `<h3 class="co-head">Projects</h3>${projects}` : ''}
+
+      <h3 class="co-head">Skills</h3>
+      <p>${escapeHtml(skills)}</p>
+
+      ${certs ? `<h3 class="co-head">Certifications</h3><ul>${certs}</ul>` : ''}
+    </div>
+  </div>
+  <style>
+    .co-head{ color:#1a4d8f; border-bottom:1px solid #cfe0f5; padding-bottom:4px; margin-top:20px; }
+    .r-item{margin-bottom:10px;}
+    .r-muted{color:#666; font-size:13px;}
+    .r-link{color:#1a4d8f;}
+    ul{margin:0; padding-left:18px;}
+  </style>
+  `;
+}
+
+// ---------- TEAL COLUMN template: colored section headers, two-column skills
+function renderTealColumnTemplate(data) {
+  const half = Math.ceil((data.skills || []).length / 2);
+  const col1 = (data.skills || []).slice(0, half);
+  const col2 = (data.skills || []).slice(half);
+  const certs = renderCertList(data.certifications);
+
+  const education = listOrEmpty(data.education, (e) => `
+    <div class="r-item"><strong>${escapeHtml(e.degree)}</strong> ${e.year ? '<span class="r-muted">(' + escapeHtml(e.year) + ')</span>' : ''}<br/>${escapeHtml(e.institution)}</div>`);
+
+  const experience = listOrEmpty(data.experience, (e) => `
+    <div class="r-item">
+      <strong>${escapeHtml(e.role)}</strong>
+      <div class="r-muted">${escapeHtml(e.company)} ${e.duration ? '· ' + escapeHtml(e.duration) : ''}</div>
+      <ul>${(e.description || '').split('\n').filter(Boolean).map(line => `<li>${escapeHtml(line)}</li>`).join('') || `<li>${escapeHtml(e.description)}</li>`}</ul>
+    </div>`);
+
+  const projects = listOrEmpty(data.projects, (p) => `
+    <div class="r-item"><strong>${escapeHtml(p.title)}</strong> — ${escapeHtml(p.description)}${renderProjectLinks(p)}</div>`);
+
+  return `
+  <div style="font-family:Arial, sans-serif; padding:30px; color:#222;">
+    <div style="text-align:center; padding-bottom:16px; border-bottom:2px solid #14b8a6;">
+      <h1 style="margin:0; color:#14b8a6;">${escapeHtml(data.fullName)}</h1>
+      <p style="font-size:13px; margin-top:6px;">${escapeHtml(data.email)} &nbsp;|&nbsp; ${escapeHtml(data.phone)} &nbsp;|&nbsp; ${escapeHtml(data.address)}</p>
+    </div>
+
+    <h3 class="tc-head">Profile Summary</h3>
+    <p>${escapeHtml(data.summary)}</p>
+
+    <h3 class="tc-head">Skills</h3>
+    <div style="display:flex; gap:30px;">
+      <ul style="flex:1;">${col1.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ul>
+      <ul style="flex:1;">${col2.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ul>
+    </div>
+
+    <h3 class="tc-head">Work Experience</h3>
+    ${experience || '<p class="r-muted">—</p>'}
+
+    <h3 class="tc-head">Education</h3>
+    ${education || '<p class="r-muted">—</p>'}
+
+    ${projects ? `<h3 class="tc-head">Projects</h3>${projects}` : ''}
+
+    ${certs ? `<h3 class="tc-head">Certifications</h3><ul>${certs}</ul>` : ''}
+  </div>
+  <style>
+    .tc-head{ color:#14b8a6; border-bottom:1px solid #ccf3ec; padding-bottom:4px; margin-top:20px; }
+    .r-item{margin-bottom:10px;}
+    .r-muted{color:#666; font-size:13px;}
+    .r-link{color:#14b8a6;}
+    ul{margin:0; padding-left:18px;}
+  </style>
+  `;
+}
+
+function renderResumeTemplate(templateName, data) {
+  if (templateName === 'classic') return renderClassicTemplate(data);
+  if (templateName === 'minimal') return renderMinimalTemplate(data);
+  if (templateName === 'creative') return renderCreativeTemplate(data);
+  if (templateName === 'executive') return renderExecutiveTemplate(data);
+  if (templateName === 'ats-compact') return renderAtsCompactTemplate(data);
+  if (templateName === 'corporate') return renderCorporateTemplate(data);
+  if (templateName === 'teal-column') return renderTealColumnTemplate(data);
+  return renderModernTemplate(data); // default
+}

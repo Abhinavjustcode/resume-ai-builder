@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Build Resume - ResumeAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script>
+  // Point pdf.js to its worker file (required for it to run)
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+</script>
+</head>
+<body>
+
+<nav>
+  <span class="logo">ResumeAI</span>
+  <div>
+    <a href="builder.html">Builder</a>
+    <a href="templates.html">Templates</a>
+    <a href="analyze.html">Analyze</a>
+    <a href="profile.html">Profile</a>
+  </div>
+</nav>
+
+<div class="builder-side-toolbar">
+  <span class="save-status" id="msg"></span>
+  <button type="button" id="newResumeBtn" class="secondary-btn side-toolbar-btn">+ New Resume</button>
+  <button id="saveBtn" class="side-toolbar-btn">Save</button>
+  <button type="button" id="downloadBtn" class="secondary-btn side-toolbar-btn">Download</button>
+</div>
+
+<div class="builder-page">
+  <div class="builder-top">
+    <h2>Build your resume</h2>
+
+    <div class="type-toggle">
+      <span class="hint" style="margin:0;">This resume is a:</span>
+      <button type="button" class="type-btn selected" data-type="base" id="baseBtn">Base Resume</button>
+      <button type="button" class="type-btn" data-type="tailored" id="tailoredBtn">Tailored Resume</button>
+      <input type="text" id="targetJobTitle" placeholder="Target job title (e.g. Senior Frontend Developer)" style="display:none; max-width:320px; margin:8px 0 0;" />
+      <textarea id="targetJobDescription" placeholder="Paste the full job description here (optional, but improves AI analysis matching later)" style="display:none; margin-top:10px;"></textarea>
+    </div>
+
+    <div class="ai-import-box">
+      <strong>Auto-fill with AI</strong>
+      <p class="hint">Upload an existing resume file, or paste resume/LinkedIn text directly — AI will fill the form below for you.</p>
+
+      <label class="field-label" style="margin-top:12px;">Upload a file (.pdf, .docx, or .txt)</label>
+      <input type="file" id="importFile" accept=".pdf,.docx,.txt" />
+      <span id="fileImportStatus" class="hint"></span>
+
+      <label class="field-label" style="margin-top:14px;">Or paste text directly</label>
+      <textarea id="importText" placeholder="Paste resume text or LinkedIn profile text here..."></textarea>
+      <button type="button" id="importBtn" class="secondary-btn">Auto-fill Form with AI</button>
+      <span id="importStatus" class="hint"></span>
+    </div>
+  </div>
+
+  <div class="builder-layout">
+    <div class="builder-form-panel">
+      <div class="tab-bar">
+        <button type="button" class="tab-btn selected" data-tab="basic">Basic Info</button>
+        <button type="button" class="tab-btn" data-tab="links">Links</button>
+        <button type="button" class="tab-btn" data-tab="experience">Experience</button>
+        <button type="button" class="tab-btn" data-tab="projects">Projects</button>
+        <button type="button" class="tab-btn" data-tab="education">Education</button>
+        <button type="button" class="tab-btn" data-tab="skills">Skills</button>
+      </div>
+
+      <div class="tab-content" id="tab-basic">
+        <label class="field-label">Resume title (for your own reference, e.g. "Base Resume" or "Tailored - Google SDE")</label>
+        <input type="text" id="resumeTitle" placeholder="Untitled Resume" style="margin-bottom:18px;" />
+
+        <div class="grid-2">
+          <input type="text" id="fullName" placeholder="Full name" />
+          <input type="email" id="email" placeholder="Email" />
+          <input type="text" id="phone" placeholder="Phone number" />
+          <input type="text" id="address" placeholder="City, Country" />
+          <input type="text" id="linkedin" placeholder="LinkedIn URL (optional)" />
+          <input type="text" id="github" placeholder="GitHub URL (optional)" />
+        </div>
+
+        <label class="field-label">Target job category</label>
+        <select id="jobCategory"></select>
+
+        <label class="field-label">Professional summary</label>
+        <textarea id="summary" placeholder="2-3 sentences about who you are professionally"></textarea>
+      </div>
+
+      <div class="tab-content hidden" id="tab-links">
+        <p class="hint">Add any extra links — portfolio, Behance, personal site, certificate verification pages, etc.</p>
+        <div id="linksList"></div>
+        <button type="button" class="secondary-btn" id="addLink">+ Add Link</button>
+      </div>
+
+      <div class="tab-content hidden" id="tab-experience">
+        <div id="experienceList"></div>
+        <button type="button" class="secondary-btn" id="addExperience">+ Add Experience</button>
+      </div>
+
+      <div class="tab-content hidden" id="tab-projects">
+        <div id="projectsList"></div>
+        <button type="button" class="secondary-btn" id="addProject">+ Add Project</button>
+      </div>
+
+      <div class="tab-content hidden" id="tab-education">
+        <div id="educationList"></div>
+        <button type="button" class="secondary-btn" id="addEducation">+ Add Education</button>
+      </div>
+
+      <div class="tab-content hidden" id="tab-skills">
+        <p class="hint">Suggested for your selected category (click to add):</p>
+        <div id="skillSuggestions" class="chip-row"></div>
+        <input type="text" id="skillInput" placeholder="Type a skill and press Enter" />
+        <div id="skillChips" class="chip-row"></div>
+
+        <label class="field-label" style="margin-top:20px; display:block;">Certifications</label>
+        <div id="certificationsList"></div>
+        <button type="button" class="secondary-btn" id="addCertification">+ Add Certification</button>
+      </div>
+    </div>
+
+    <div class="builder-preview-panel">
+      <div class="preview-sticky">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <p class="hint" style="margin:0;">Live preview</p>
+          <button type="button" id="fullscreenBtn" class="secondary-btn" style="padding:6px 14px; font-size:12.5px;">Full Screen</button>
+        </div>
+        <div id="resumePreview"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/toast.js"></script>
+<script src="js/job-data.js"></script>
+<script src="js/file-import.js"></script>
+<script src="js/resume-templates.js"></script>
+<script src="js/resume-export.js"></script>
+<script src="js/builder.js"></script>
+<script src="js/chat-widget.js"></script>
+</body>
+</html>

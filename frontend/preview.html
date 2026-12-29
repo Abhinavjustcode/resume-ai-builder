@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Preview Resume - ResumeAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+<nav>
+  <span class="logo">ResumeAI</span>
+  <div>
+    <a href="builder.html">Builder</a>
+    <a href="templates.html">Templates</a>
+    <a href="analyze.html">Analyze</a>
+    <a href="profile.html">Profile</a>
+  </div>
+</nav>
+
+<div class="container wide">
+  <div class="sticky-action-bar">
+    <span class="save-status" id="msg"></span>
+    <a href="templates.html"><button type="button" class="secondary-btn">← Change Template</button></a>
+    <button id="downloadBtn">Download</button>
+  </div>
+
+  <h2>Your resume preview</h2>
+
+  <div id="resumePreview" style="margin-top:20px;"></div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/toast.js"></script>
+<script src="js/resume-templates.js"></script>
+<script src="js/resume-export.js"></script>
+<script src="js/preview.js"></script>
+<script src="js/chat-widget.js"></script>
+</body>
+</html>

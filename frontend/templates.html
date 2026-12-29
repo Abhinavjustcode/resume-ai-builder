@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Choose Template - ResumeAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<script src="js/resume-templates.js"></script>
+<script src="js/sample-resume-data.js"></script>
+</head>
+<body>
+
+<nav>
+  <span class="logo">ResumeAI</span>
+  <div>
+    <a href="builder.html">Builder</a>
+    <a href="templates.html">Templates</a>
+    <a href="analyze.html">Analyze</a>
+    <a href="profile.html">Profile</a>
+  </div>
+</nav>
+
+<div class="container wide">
+  <div class="sticky-action-bar">
+    <span class="save-status" id="msg"></span>
+    <button id="continueBtn">Continue to Builder →</button>
+  </div>
+
+  <h2>Choose a resume template</h2>
+  <p class="hint">🟢 ATS-Safe = plain single-column, best for online job portals. 🎨 Visual = best for networking, portfolios, or when a human reviews it directly. Previews below use sample data so you can see exactly how each design looks — click "View Full Size" for a closer look.</p>
+
+  <div class="template-grid" id="templateGrid">
+    <div class="template-card" data-template="ats-compact">
+      <div class="template-preview-thumb" data-thumb></div>
+      <strong>ATS Compact</strong> <span class="badge-ats">🟢 ATS-Safe</span>
+      <p class="hint">The classic "Jake's Resume" style — right-aligned dates, zero decoration, maximum parse-ability</p>
+    </div>
+
+    <div class="template-card" data-template="classic">
+      <div class="template-preview-thumb" data-thumb></div>
+      <strong>Classic</strong> <span class="badge-ats">🟢 ATS-Safe</span>
+      <p class="hint">Traditional, widely accepted for most industries</p>
+    </div>
+
+    <div class="template-card" data-template="corporate">
+      <div class="template-preview-thumb" data-thumb></div>
+      <strong>Corporate</strong> <span class="badge-ats">🟢 ATS-Safe</span>
+      <p class="hint">Boxed border, blue headers, contact info top-right</p>
+    </div>
+
+    <div class="template-card" data-template="minimal">
+      <div class="template-preview-thumb" data-thumb></div>
+      <strong>Minimal</strong> <span class="badge-ats">🟢 ATS-Safe</span>
+      <p class="hint">Clean single-column, great for tech roles</p>
+    </div>
+
+    <div class="template-card" data-template="teal-column">
+      <div class="template-preview-thumb" data-thumb></div>
+      <strong>Teal Two-Column Skills</strong> <span class="badge-visual">🎨 Visual</span>
+      <p class="hint">Colored section headers, two-column skills list</p>
+    </div>
+
+    <div class="template-card" data-template="modern">
+      <div class="template-preview-thumb" data-thumb></div>
+      <strong>Modern</strong> <span class="badge-visual">🎨 Visual</span>
+      <p class="hint">Bold header, sidebar for skills & contact info</p>
+    </div>
+
+    <div class="template-card" data-template="creative">
+      <div class="template-preview-thumb" data-thumb></div>
+      <strong>Creative</strong> <span class="badge-visual">🎨 Visual</span>
+      <p class="hint">Colorful gradient header, great for design/marketing</p>
+    </div>
+
+    <div class="template-card" data-template="executive">
+      <div class="template-preview-thumb" data-thumb></div>
+      <strong>Executive</strong> <span class="badge-visual">🎨 Visual</span>
+      <p class="hint">Elegant serif with gold accents, senior roles</p>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/templates.js"></script>
+<script src="js/chat-widget.js"></script>
+</body>
+</html>

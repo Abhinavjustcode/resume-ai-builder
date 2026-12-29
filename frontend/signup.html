@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Sign Up - ResumeAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<nav>
+  <span class="logo">ResumeAI</span>
+  <div><a href="login.html">Login</a></div>
+</nav>
+
+<div class="auth-wrap">
+  <div class="auth-card">
+    <h2>Create your account</h2>
+    <p class="auth-sub">Start building a resume that gets you hired</p>
+    <p id="msg" class="error"></p>
+
+    <label class="field-label">Full name</label>
+    <input type="text" id="name" placeholder="Jane Doe" />
+
+    <label class="field-label">Email</label>
+    <input type="email" id="email" placeholder="you@example.com" />
+
+    <label class="field-label">Password</label>
+    <div class="password-wrap">
+      <input type="password" id="password" placeholder="At least 6 characters" />
+      <button type="button" class="toggle-eye" id="toggleEye">👁</button>
+    </div>
+
+    <button id="signupBtn" class="full-btn">Create Account</button>
+
+    <p class="auth-switch">Already have an account? <a href="login.html">Log in</a></p>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/signup.js"></script>
+</body>
+</html>
