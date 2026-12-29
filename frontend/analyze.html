@@ -6,14 +6,16 @@
 <meta name="description" content="ResumeAI — build, analyze, and download an ATS-friendly resume with AI feedback, templates, and a help chatbot." />
 <title>Analyze - ResumeAI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("resumeai-theme")==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
 
 <nav aria-label="Main navigation">
-  <a class="logo" href="index.html" aria-label="ResumeAI home">ResumeAI</a>
+  <a class="logo" href="index.html" aria-label="ResumeAI home">Resume<em>AI</em></a>
   <div>
+    <a href="dashboard.html">Dashboard</a>
     <a href="builder.html">Builder</a>
     <a href="templates.html">Templates</a>
     <a href="analyze.html">Analyze</a>
@@ -46,5 +48,6 @@
 <script src="js/toast.js"></script>
 <script src="js/analyze.js"></script>
 <script src="js/chat-widget.js"></script>
+<script src="js/theme.js"></script>
 </body>
 </html>

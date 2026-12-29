@@ -6,7 +6,11 @@ if (!isLoggedIn()) {
 
 const msgEl = document.getElementById('msg');
 let currentSkills = [];
-let selectedTemplate = 'modern';
+let selectedTemplate = 'modern-ats';
+let designAccent = '';
+let designFont = '';
+let previewZoom = 1;
+const ACCENTS = ['#6d4bd8','#0284c7','#059669','#be185d','#b45309','#111827','#dc2626','#0f766e'];
 let resumeType = 'base';
 
 // ---------- Tabs ----------
@@ -244,6 +248,8 @@ function collectFormData() {
     skills: currentSkills,
     certifications,
     template: selectedTemplate,
+    designAccent,
+    designFont,
   };
 }
 
@@ -296,6 +302,7 @@ function schedulePreviewUpdate() {
   clearTimeout(previewTimer);
   previewTimer = setTimeout(() => {
     document.getElementById('resumePreview').innerHTML = renderResumeTemplate(selectedTemplate, collectFormData());
+    if (window._applyPreviewZoom) window._applyPreviewZoom();
     updateProgress();
   }, 200);
 }
@@ -377,6 +384,47 @@ document.getElementById('importBtn').addEventListener('click', async () => {
   } finally { setBusy(document.getElementById('importBtn'), false); }
 });
 
+
+// ---------- Design controls: template / accent / font / zoom ----------
+function initDesignControls() {
+  const sel = document.getElementById('templateSelect');
+  if (sel && typeof TEMPLATE_CATALOG !== 'undefined') {
+    TEMPLATE_CATALOG.forEach((tpl) => {
+      const o = document.createElement('option');
+      o.value = tpl.id; o.textContent = tpl.name + (ATS_SAFE_TEMPLATES.includes(tpl.id) ? ' · ATS' : '');
+      sel.appendChild(o);
+    });
+    sel.value = selectedTemplate;
+    sel.addEventListener('change', () => { selectedTemplate = sel.value; schedulePreviewUpdate(); scheduleAutosave(); });
+  }
+  const fontSel = document.getElementById('fontSelect');
+  if (fontSel) fontSel.addEventListener('change', () => { designFont = fontSel.value; schedulePreviewUpdate(); scheduleAutosave(); });
+  const row = document.getElementById('accentRow');
+  if (row) ACCENTS.forEach((hex) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'accent-dot'; b.style.background = hex;
+    b.title = 'Accent ' + hex; b.setAttribute('aria-label', 'Accent color ' + hex);
+    b.addEventListener('click', () => {
+      designAccent = designAccent === hex ? '' : hex;
+      row.querySelectorAll('.accent-dot').forEach((d) => d.classList.toggle('selected', d === b && !!designAccent));
+      schedulePreviewUpdate(); scheduleAutosave();
+    });
+    row.appendChild(b);
+  });
+  const applyZoom = () => {
+    const inner = document.querySelector('#resumePreview > div');
+    if (inner) inner.style.transform = `scale(${previewZoom})`;
+  };
+  document.getElementById('zoomInBtn')?.addEventListener('click', () => { previewZoom = Math.min(1.6, previewZoom + 0.1); applyZoom(); });
+  document.getElementById('zoomOutBtn')?.addEventListener('click', () => { previewZoom = Math.max(0.55, previewZoom - 0.1); applyZoom(); });
+  window._applyPreviewZoom = applyZoom;
+}
+function syncDesignControls() {
+  const sel = document.getElementById('templateSelect'); if (sel) sel.value = selectedTemplate;
+  const fontSel = document.getElementById('fontSelect'); if (fontSel) fontSel.value = designFont || '';
+  document.querySelectorAll('#accentRow .accent-dot').forEach((d, i) => d.classList.toggle('selected', ACCENTS[i] === designAccent));
+}
+
 // ---------- Load existing resume ----------
 async function loadResume() {
   try {
@@ -405,7 +453,9 @@ async function loadResume() {
       (data.certifications || []).forEach((cert) => addCertificationRow(cert));
       (data.links || []).forEach((link) => addLinkRow(link));
 
-      selectedTemplate = data.template || 'modern';
+      selectedTemplate = data.template || 'modern-ats';
+      designAccent = data.designAccent || '';
+      designFont = data.designFont || '';
       setResumeType(data.resumeType || 'base');
     }
   } catch (err) {
@@ -416,6 +466,7 @@ async function loadResume() {
   if (document.getElementById('projectsList').children.length === 0) addProjectRow();
   if (!jobCategorySelect.value) renderSkillSuggestions();
 
+  syncDesignControls();
   schedulePreviewUpdate();
   builderReady = true;
 }
@@ -484,4 +535,5 @@ document.getElementById('sampleDataBtn')?.addEventListener('click', () => {
   showToast('Sample data loaded — edit it to make it yours.', 'info');
 });
 
+initDesignControls();
 loadResume();

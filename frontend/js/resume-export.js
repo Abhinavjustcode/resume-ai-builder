@@ -18,13 +18,20 @@ function pdfCheckPageBreak(doc, y, needed) {
   return y;
 }
 
+let PDF_ACCENT = [20, 20, 20];
+let PDF_FONT = 'helvetica';
+function pdfSetDesign(data) {
+  const m = /^#([0-9a-f]{6})$/i.exec(data?.designAccent || '');
+  PDF_ACCENT = m ? [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)) : [109, 75, 216];
+  PDF_FONT = (data?.designFont === 'serif' || data?.designFont === 'classic') ? 'times' : data?.designFont === 'mono' ? 'courier' : 'helvetica';
+}
 function pdfSectionHeading(doc, text, y) {
   y = pdfCheckPageBreak(doc, y, 26);
-  doc.setFont('helvetica', 'bold');
+  doc.setFont(PDF_FONT, 'bold');
   doc.setFontSize(11.5);
-  doc.setTextColor(20, 20, 20);
+  doc.setTextColor(...PDF_ACCENT);
   doc.text(text.toUpperCase(), PDF_MARGIN, y);
-  doc.setDrawColor(210, 210, 210);
+  doc.setDrawColor(...PDF_ACCENT);
   doc.setLineWidth(0.75);
   doc.line(PDF_MARGIN, y + 4, PDF_PAGE_WIDTH - PDF_MARGIN, y + 4);
   return y + 20;
@@ -116,6 +123,7 @@ function pdfLinkLine(doc, label, url, y) {
 function downloadResumeAsPdf(data) {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+  pdfSetDesign(data);
   let y = PDF_MARGIN;
 
   // Header — name shrinks automatically if it's too long to fit on one line
@@ -126,7 +134,7 @@ function downloadResumeAsPdf(data) {
     nameFontSize -= 1;
     doc.setFontSize(nameFontSize);
   }
-  doc.setTextColor(10, 10, 10);
+  doc.setTextColor(...PDF_ACCENT);
   doc.text(data.fullName || '', PDF_MARGIN, y);
   y += nameFontSize;
 
@@ -151,7 +159,7 @@ function downloadResumeAsPdf(data) {
   }
 
   y += 6;
-  doc.setDrawColor(30, 30, 30);
+  doc.setDrawColor(...PDF_ACCENT);
   doc.setLineWidth(1.2);
   doc.line(PDF_MARGIN, y, PDF_PAGE_WIDTH - PDF_MARGIN, y);
   y += 20;

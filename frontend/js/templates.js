@@ -1,84 +1,120 @@
-// You do NOT need to edit this file.
+// Template gallery: generated from TEMPLATE_CATALOG with filters + search.
+if (!isLoggedIn()) window.location.href = 'login.html';
 
-if (!isLoggedIn()) {
-  window.location.href = 'login.html';
+let selectedTemplate = 'modern-ats';
+let activeFilter = 'all';
+const grid = document.getElementById('templateGrid');
+
+function buildCards() {
+  grid.innerHTML = '';
+  TEMPLATE_CATALOG.forEach((tpl) => {
+    const card = document.createElement('div');
+    card.className = 'template-card';
+    card.dataset.template = tpl.id;
+    card.dataset.cat = tpl.cat;
+    card.dataset.name = tpl.name.toLowerCase();
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('aria-label', 'Choose ' + tpl.name + ' template');
+    const atsSafe = ATS_SAFE_TEMPLATES.includes(tpl.id);
+    card.innerHTML = `
+      <div class="template-preview-thumb" data-thumb></div>
+      <strong></strong>
+      <span class="${atsSafe ? 'badge-ats' : 'badge-visual'}">${atsSafe ? '🟢 ATS-Safe' : '🎨 Visual'}</span>
+      <span class="badge-score">ATS ${tpl.ats}</span>
+      <p class="hint" style="margin-top:8px"></p>
+      <button type="button" class="secondary-btn view-full-btn">🔍 View Full Size</button>`;
+    card.querySelector('strong').textContent = tpl.name;
+    card.querySelector('p').textContent = tpl.desc;
+    const choose = () => { selectedTemplate = tpl.id; markSelected(); };
+    card.addEventListener('click', choose);
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(); }
+    });
+    card.querySelector('.view-full-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      openFullSizePreview(tpl.id);
+    });
+    grid.appendChild(card);
+  });
 }
-
-let selectedTemplate = 'modern';
-const cards = document.querySelectorAll('.template-card');
 
 function markSelected() {
-  cards.forEach((card) => {
-    const on = card.dataset.template === selectedTemplate; card.classList.toggle('selected', on); card.setAttribute('aria-pressed', on);
+  grid.querySelectorAll('.template-card').forEach((card) => {
+    const on = card.dataset.template === selectedTemplate;
+    card.classList.toggle('selected', on);
+    card.setAttribute('aria-pressed', on);
   });
 }
 
-// Render a real (scaled-down) preview of each template using sample data,
-// so people can see exactly what the design looks like before choosing it.
 function renderThumbnails() {
-  cards.forEach((card) => {
-    const templateName = card.dataset.template;
+  grid.querySelectorAll('.template-card:not([style*="none"])').forEach((card) => {
     const thumb = card.querySelector('[data-thumb]');
-    thumb.innerHTML = `<div class="thumb-scale-wrapper">${renderResumeTemplate(templateName, SAMPLE_RESUME_DATA)}</div>`;
-
-    const wrapper = thumb.querySelector('.thumb-scale-wrapper');
-    const scale = thumb.clientWidth / 700; // wrapper is authored at 700px wide
-    wrapper.style.width = '700px';
-    wrapper.style.transform = `scale(${scale})`;
-
-    // Add a "View Full Size" button under the card text, once per card
-    if (!card.querySelector('.view-full-btn')) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'secondary-btn view-full-btn';
-      btn.style.marginTop = '8px';
-      btn.style.fontSize = '12.5px';
-      btn.style.padding = '6px 14px';
-      btn.textContent = '🔍 View Full Size';
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation(); // don't also trigger card selection
-        openFullSizePreview(templateName);
-      });
-      card.appendChild(btn);
+    if (!thumb || thumb.dataset.done) {
+      if (thumb) rescale(thumb);
+      return;
     }
+    thumb.innerHTML = `<div class="thumb-scale-wrapper">${renderResumeTemplate(card.dataset.template, SAMPLE_RESUME_DATA)}</div>`;
+    thumb.dataset.done = '1';
+    rescale(thumb);
   });
+}
+function rescale(thumb) {
+  const wrapper = thumb.querySelector('.thumb-scale-wrapper');
+  if (!wrapper || !thumb.clientWidth) return;
+  wrapper.style.width = '700px';
+  wrapper.style.transform = `scale(${thumb.clientWidth / 700})`;
 }
 
 function openFullSizePreview(templateName) {
   const overlay = document.createElement('div');
   overlay.className = 'fullscreen-preview-overlay';
   overlay.innerHTML = `
-    <button type="button" class="fullscreen-preview-close" id="closeFullscreen">✕</button>
-    <div class="fullscreen-preview-inner">${renderResumeTemplate(templateName, SAMPLE_RESUME_DATA)}</div>
-  `;
+    <button type="button" class="fullscreen-preview-close" aria-label="Close preview">✕</button>
+    <div class="fullscreen-preview-inner">${renderResumeTemplate(templateName, SAMPLE_RESUME_DATA)}</div>`;
   document.body.appendChild(overlay);
   const close = () => overlay.remove();
-  document.getElementById('closeFullscreen').addEventListener('click', close);
+  overlay.querySelector('.fullscreen-preview-close').addEventListener('click', close);
   overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+  document.addEventListener('keydown', function esc(e) {
+    if (e.key === 'Escape') { close(); document.removeEventListener('keydown', esc); }
+  });
 }
 
-cards.forEach((card) => {
-  card.setAttribute('role', 'button');
-  card.setAttribute('tabindex', '0');
-  card.setAttribute('aria-label', 'Choose ' + card.dataset.template + ' template');
-  const choose = () => { selectedTemplate = card.dataset.template; markSelected(); };
-  card.addEventListener('click', choose);
-  card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(); } });
+function applyFilter() {
+  const q = (document.getElementById('templateSearch')?.value || '').trim().toLowerCase();
+  let visible = 0;
+  grid.querySelectorAll('.template-card').forEach((card) => {
+    const matchCat = activeFilter === 'all' || card.dataset.cat.split(' ').includes(activeFilter);
+    const matchQ = !q || card.dataset.name.includes(q) || card.dataset.cat.includes(q);
+    const show = matchCat && matchQ;
+    card.style.display = show ? '' : 'none';
+    if (show) visible++;
+  });
+  document.getElementById('noTemplates').style.display = visible ? 'none' : 'block';
+  renderThumbnails();
+}
+
+document.querySelectorAll('.filter-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    activeFilter = btn.dataset.filter;
+    applyFilter();
+  });
 });
+document.getElementById('templateSearch')?.addEventListener('input', applyFilter);
 
 async function loadCurrentTemplate() {
   try {
-    const data = await loadCurrentResume(); // null if this is a brand new resume
-    if (data && data.template) {
-      selectedTemplate = data.template;
-    }
-  } catch (err) {
-    console.error(err);
-  }
+    const data = await loadCurrentResume();
+    if (data && data.template) selectedTemplate = data.template;
+  } catch (err) { console.error(err); }
   markSelected();
 }
 
-document.getElementById('continueBtn').addEventListener('click', async (e) => { setBusy(e.currentTarget, true, 'Saving choice…');
+document.getElementById('continueBtn').addEventListener('click', async (e) => {
+  setBusy(e.currentTarget, true, 'Saving choice…');
   const msgEl = document.getElementById('msg');
   try {
     await saveCurrentResume({ template: selectedTemplate });
@@ -90,10 +126,9 @@ document.getElementById('continueBtn').addEventListener('click', async (e) => { 
   }
 });
 
+buildCards();
 renderThumbnails();
 loadCurrentTemplate();
-
-// Re-scale thumbnails if the window is resized (cards reflow at different widths)
 window.addEventListener('resize', () => {
   clearTimeout(window._thumbResizeTimer);
   window._thumbResizeTimer = setTimeout(renderThumbnails, 200);

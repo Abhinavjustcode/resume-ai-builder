@@ -6,7 +6,8 @@
 <meta name="description" content="ResumeAI — build, analyze, and download an ATS-friendly resume with AI feedback, templates, and a help chatbot." />
 <title>Build Resume - ResumeAI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("resumeai-theme")==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <link rel="stylesheet" href="css/style.css" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -20,8 +21,9 @@
 <body>
 
 <nav aria-label="Main navigation">
-  <a class="logo" href="index.html" aria-label="ResumeAI home">ResumeAI</a>
+  <a class="logo" href="index.html" aria-label="ResumeAI home">Resume<em>AI</em></a>
   <div>
+    <a href="dashboard.html">Dashboard</a>
     <a href="builder.html">Builder</a>
     <a href="templates.html">Templates</a>
     <a href="analyze.html">Analyze</a>
@@ -134,9 +136,21 @@
 
     <div class="builder-preview-panel">
       <div class="preview-sticky">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <p class="hint" style="margin:0;">Live preview</p>
-          <button type="button" id="fullscreenBtn" class="secondary-btn" style="padding:6px 14px; font-size:12.5px;">Full Screen</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <p class="hint" style="margin:0;">✨ Live preview</p>
+          <span>
+            <button type="button" id="zoomOutBtn" class="secondary-btn zoom-btn" aria-label="Zoom preview out">−</button>
+            <button type="button" id="zoomInBtn" class="secondary-btn zoom-btn" aria-label="Zoom preview in">+</button>
+            <button type="button" id="fullscreenBtn" class="secondary-btn" style="padding:8px 16px; font-size:12.5px;">Full Screen</button>
+          </span>
+        </div>
+        <div class="design-bar" aria-label="Design controls">
+          <select id="templateSelect" aria-label="Resume template"></select>
+          <select id="fontSelect" aria-label="Resume font">
+            <option value="">Template font</option><option value="sans">Modern Sans</option>
+            <option value="serif">Elegant Serif</option><option value="classic">Classic Times</option><option value="mono">Tech Mono</option>
+          </select>
+          <span id="accentRow" role="group" aria-label="Accent color"></span>
         </div>
         <div id="resumePreview"></div>
       </div>
@@ -153,5 +167,6 @@
 <script src="js/sample-resume-data.js"></script>
 <script src="js/builder.js"></script>
 <script src="js/chat-widget.js"></script>
+<script src="js/theme.js"></script>
 </body>
 </html>

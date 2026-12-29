@@ -7,7 +7,7 @@ const Resume = require('../models/Resume');
 const STRING_FIELDS = {
   title: 160, fullName: 120, email: 254, phone: 40, linkedin: 300, github: 300,
   address: 200, jobCategory: 120, targetJobTitle: 160, summary: 4000,
-  template: 60, rawText: 30000, jobDescription: 30000, analysis: 30000,
+  template: 60, designAccent: 20, designFont: 20, rawText: 30000, jobDescription: 30000, analysis: 30000,
 };
 const ARRAY_FIELDS = {
   links: ['label', 'url'],

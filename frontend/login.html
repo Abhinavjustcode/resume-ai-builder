@@ -6,17 +6,21 @@
 <meta name="description" content="ResumeAI — build, analyze, and download an ATS-friendly resume with AI feedback, templates, and a help chatbot." />
 <title>Login - ResumeAI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("resumeai-theme")==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
 
 <nav aria-label="Main navigation">
-  <a class="logo" href="index.html" aria-label="ResumeAI home">ResumeAI</a>
+  <a class="logo" href="index.html" aria-label="ResumeAI home">Resume<em>AI</em></a>
   <div><a href="signup.html">Sign Up</a></div>
 </nav>
 
 <div class="auth-wrap">
+  <div class="auth-shell">
+  <div class="auth-brand"><h2>Build a resume that beats the ATS.</h2><p>16 modern templates, AI score analysis, and one-click PDF — free to start.</p>
+  <ul><li>ATS score + missing keywords</li><li>AI auto-fill from your old resume</li><li>Live preview with accent colors</li><li>Crisp, parser-friendly PDF</li></ul></div>
   <div class="auth-card">
     <h2>Welcome back</h2>
     <p class="auth-sub">Log in to keep building your resume</p>
@@ -37,9 +41,11 @@
     </form>
     <p class="auth-switch">No account? <a href="signup.html">Sign up</a></p>
   </div>
+  </div>
 </div>
 
 <script src="js/api.js"></script>
 <script src="js/login.js"></script>
+<script src="js/theme.js"></script>
 </body>
 </html>

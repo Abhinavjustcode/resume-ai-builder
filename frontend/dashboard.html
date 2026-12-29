@@ -1,13 +1,31 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="description" content="ResumeAI — build, analyze, and download an ATS-friendly resume with AI feedback, templates, and a help chatbot." />
-<title>Redirecting...</title>
-<meta http-equiv="refresh" content="0; url=builder.html" />
-</head>
-<body>
-<p>This page moved. Redirecting to the new <a href="builder.html">Resume Builder</a>...</p>
-</body>
-</html>
+<html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="ResumeAI dashboard — your resumes, ATS analysis, and templates." />
+<title>Dashboard - ResumeAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("resumeai-theme")==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<link rel="stylesheet" href="css/style.css" /></head><body>
+<nav aria-label="Main navigation"><a class="logo" href="index.html">Resume<em>AI</em></a>
+<div><a href="dashboard.html">Dashboard</a><a href="builder.html">Builder</a><a href="templates.html">Templates</a><a href="analyze.html">Analyze</a><a href="profile.html">Profile</a></div></nav>
+<section class="section">
+<div class="section-head" style="text-align:left;margin-left:0"><h2 id="dashTitle">Your career dashboard</h2><p>Build, score, and polish resumes that get past ATS filters.</p></div>
+<div class="hero-stats" style="margin-bottom:26px">
+<span><strong id="statResumes">–</strong>saved resumes</span><span><strong>16</strong>templates</span><span><strong>ATS</strong>AI analyzer ready</span>
+</div>
+<div class="bento">
+<a class="feature-card wide" href="builder.html" style="text-decoration:none;color:inherit"><span class="emoji">✍️</span><h4>Resume Builder</h4><p>Live preview, accent colors, autosave, AI auto-fill.</p></a>
+<a class="feature-card" href="templates.html" style="text-decoration:none;color:inherit"><span class="emoji">🎨</span><h4>Templates</h4><p>16 designs, 12 ATS-friendly.</p></a>
+<a class="feature-card" href="analyze.html" style="text-decoration:none;color:inherit"><span class="emoji">🧠</span><h4>ATS Analyzer</h4><p>Score + missing keywords.</p></a>
+<a class="feature-card" href="profile.html" style="text-decoration:none;color:inherit"><span class="emoji">👤</span><h4>Profile &amp; Resumes</h4><p>Search, duplicate, download.</p></a>
+<a class="feature-card wide" href="analyze.html" style="text-decoration:none;color:inherit"><span class="emoji">🎯</span><h4>Tailor for a job</h4><p>Paste a job description, match keywords, and download a targeted version.</p></a>
+</div></section>
+<script src="js/api.js"></script>
+<script>
+if(!isLoggedIn())location.href='login.html';
+(async()=>{try{const me=await apiRequest('/auth/me','GET',null,true);if(me.name)document.getElementById('dashTitle').textContent='Welcome back, '+me.name.split(' ')[0]+' 👋';
+const list=await apiRequest('/resume/list','GET',null,true);document.getElementById('statResumes').textContent=Array.isArray(list)?list.length:0;}catch(e){}})();
+</script>
+<script src="js/chat-widget.js"></script>
+<script src="js/theme.js"></script>
+</body></html>

@@ -6,10 +6,10 @@ function initChatWidget() {
   widget.id = 'chat-widget';
   widget.className = 'minimized';
   widget.innerHTML = `
-    <button id="chat-icon-btn" class="chat-icon-btn" type="button" aria-label="Open AI help" title="Open AI Help">💬</button>
+    <button id="chat-icon-btn" class="chat-icon-btn" type="button" aria-label="Open AI help" title="Open AI Coach">✨</button>
     <div class="chat-body" role="dialog" aria-label="AI help chat">
       <div id="chat-header">
-        <span>💬 AI Help</span>
+        <span>✨ ResumeAI Coach</span><small style='display:block;font-weight:600;opacity:.85'>ATS tips · templates · writing help</small>
         <button id="chat-minimize-btn" class="chat-minimize-btn" type="button" aria-label="Minimize chat" title="Minimize">—</button>
       </div>
       <div id="chat-messages" aria-live="polite"></div>
@@ -55,7 +55,7 @@ function initChatWidget() {
     widget.classList.toggle('minimized', minimized);
     if (!minimized) {
       if (!greeted) {
-        addMessage('Hi! Ask me how to use this site, or tap a suggestion below for resume tips.', 'bot');
+        addMessage('Hi! I am your ResumeAI coach. Ask me about ATS scores, templates, or tap a suggestion below.', 'bot');
         greeted = true;
       }
       setTimeout(() => inputEl.focus(), 60);

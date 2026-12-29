@@ -66,6 +66,8 @@ const resumeSchema = new mongoose.Schema({
   certifications: [certificationSchema],
 
   template: { type: String, default: 'modern' }, // which resume design the user picked
+  designAccent: { type: String, default: '' }, // hex accent color override
+  designFont: { type: String, default: '' },   // sans | serif | mono | classic
 
   rawText: String,        // plain resume text pasted in for AI analysis
   jobDescription: String, // job description pasted in for tailored ATS matching

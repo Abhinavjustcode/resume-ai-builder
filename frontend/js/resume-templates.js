@@ -5,7 +5,7 @@
 // Which templates are safe to submit through automated ATS job portals
 // (single column, plain text, no icons/tables) vs which are best for
 // networking/portfolio use where a human will actually open the PDF.
-const ATS_SAFE_TEMPLATES = ['classic', 'minimal', 'ats-compact', 'corporate'];
+const ATS_SAFE_TEMPLATES = ['classic','minimal','ats-compact','corporate','modern-ats','tech-ats','minimal-pro','executive-ats','compact-ats','elegant-ats','data-ats','fresher-ats'];
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -536,13 +536,97 @@ function renderTealColumnTemplate(data) {
   `;
 }
 
+// ---------- 2026 ATS template family: one parser-safe engine, 8 designs ----------
+// Single column, standard headings, real text, no tables/icons — varied
+// accent, typography, header alignment, section order and skills style.
+const TEMPLATE_CATALOG = [
+  { id:'modern-ats', name:'Modern ATS', cat:'ats modern', ats:98, desc:'Violet accent, clean sans, balanced sections — the 2026 default.' },
+  { id:'tech-ats', name:'Tech ATS', cat:'ats tech', ats:97, desc:'Skills-first layout built for software and IT roles.' },
+  { id:'minimal-pro', name:'Minimal Pro', cat:'ats modern', ats:96, desc:'Quiet slate typography, generous whitespace, zero clutter.' },
+  { id:'executive-ats', name:'Executive ATS', cat:'ats executive', ats:95, desc:'Serif elegance with gold rule — senior, parser-safe.' },
+  { id:'compact-ats', name:'Compact ATS', cat:'ats', ats:99, desc:'Dense one-page layout for experienced candidates.' },
+  { id:'elegant-ats', name:'Elegant ATS', cat:'ats creative', ats:94, desc:'Centered rose-serif header, still fully ATS-readable.' },
+  { id:'data-ats', name:'Data / Analyst ATS', cat:'ats tech', ats:96, desc:'Teal accents, projects and metrics up front.' },
+  { id:'fresher-ats', name:'Fresher / Student ATS', cat:'ats', ats:95, desc:'Education and projects first — perfect for first jobs.' },
+  { id:'ats-compact', name:'ATS Compact', cat:'ats', ats:99, desc:'The classic Jake-style layout, maximum parse-ability.' },
+  { id:'classic', name:'Classic', cat:'ats executive', ats:93, desc:'Traditional serif, accepted in every industry.' },
+  { id:'corporate', name:'Corporate', cat:'ats executive', ats:92, desc:'Boxed border, blue headers, contact top-right.' },
+  { id:'minimal', name:'Minimal', cat:'ats modern', ats:94, desc:'Clean single column, great for tech roles.' },
+  { id:'modern', name:'Modern Sidebar', cat:'modern creative', ats:78, desc:'Dark sidebar with skills and contact — human-first.' },
+  { id:'teal-column', name:'Teal Two-Column', cat:'modern', ats:82, desc:'Teal headers with two-column skills list.' },
+  { id:'creative', name:'Creative Gradient', cat:'creative', ats:72, desc:'Bold gradient header for design and marketing.' },
+  { id:'executive', name:'Executive Gold', cat:'executive creative', ats:80, desc:'Elegant serif with gold accents for senior roles.' },
+];
+
+const ATS_VARIANTS = {
+  'modern-ats':    { accent:'#6d4bd8', font:"'Inter',Arial,sans-serif", align:'left',   order:['summary','experience','projects','education','skills','certifications'], skills:'chips' },
+  'tech-ats':      { accent:'#0284c7', font:"'Inter',Arial,sans-serif", align:'left',   order:['summary','skills','experience','projects','education','certifications'], skills:'chips', mono:true },
+  'minimal-pro':   { accent:'#475569', font:"'Inter',Helvetica,Arial,sans-serif", align:'left', order:['summary','experience','education','projects','skills','certifications'], skills:'plain' },
+  'executive-ats': { accent:'#b45309', font:"Georgia,'Times New Roman',serif", align:'center', order:['summary','experience','education','skills','projects','certifications'], skills:'plain' },
+  'compact-ats':   { accent:'#111827', font:"Arial,Helvetica,sans-serif", align:'center', order:['education','experience','projects','skills','certifications','summary'], skills:'plain', dense:true },
+  'elegant-ats':   { accent:'#be185d', font:"Georgia,serif", align:'center', order:['summary','experience','projects','education','skills','certifications'], skills:'chips' },
+  'data-ats':      { accent:'#0f766e', font:"'Inter',Arial,sans-serif", align:'left',   order:['summary','skills','projects','experience','education','certifications'], skills:'chips' },
+  'fresher-ats':   { accent:'#059669', font:"'Inter',Arial,sans-serif", align:'left',   order:['summary','education','projects','skills','experience','certifications'], skills:'chips' },
+};
+
+function bulletLines(text) {
+  const lines = String(text || '').split('\n').map((l) => l.trim()).filter(Boolean);
+  if (!lines.length) return '';
+  return `<ul style="margin:4px 0 0;padding-left:18px;">${lines.map((l) => `<li>${escapeHtml(l)}</li>`).join('')}</ul>`;
+}
+
+function renderAtsVariant(data, v) {
+  const accent = /^#[0-9a-f]{6}$/i.test(data.designAccent || '') ? data.designAccent : v.accent;
+  const size = v.dense ? 12.5 : 13.5;
+  const head = (title) => `<h3 style="font-size:${size + 1}px;text-transform:uppercase;letter-spacing:1.2px;color:${accent};border-bottom:2px solid ${accent};padding-bottom:4px;margin:20px 0 10px;${v.mono ? "font-family:'Courier New',monospace;" : ''}">${title}</h3>`;
+  const contact = [data.email, data.phone, data.address, data.linkedin, data.github].filter(Boolean).map(escapeHtml).join(' &nbsp;|&nbsp; ');
+  const sections = {
+    summary: data.summary ? `${head('Professional Summary')}<p>${escapeHtml(data.summary)}</p>` : '',
+    experience: (data.experience || []).length ? `${head('Experience')}` + data.experience.map((e) => `
+      <div class="r-item"><div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+      <strong>${escapeHtml(e.role)}${e.role && e.company ? ' — ' : ''}${escapeHtml(e.company)}</strong><span class="r-muted">${escapeHtml(e.duration)}</span></div>
+      ${e.location ? `<div class="r-muted">${escapeHtml(e.location)}</div>` : ''}${bulletLines(e.description)}</div>`).join('') : '',
+    projects: (data.projects || []).length ? `${head('Projects')}` + data.projects.map((p) => `
+      <div class="r-item"><strong>${escapeHtml(p.title)}</strong>${renderProjectLinks(p)}${bulletLines(p.description)}</div>`).join('') : '',
+    education: (data.education || []).length ? `${head('Education')}` + data.education.map((e) => `
+      <div class="r-item"><div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+      <strong>${escapeHtml(e.degree)}</strong><span class="r-muted">${escapeHtml(e.year)}</span></div>
+      <div class="r-muted">${escapeHtml(e.institution)}${e.percentage ? ' · ' + escapeHtml(e.percentage) : ''}</div></div>`).join('') : '',
+    skills: (data.skills || []).length ? `${head('Skills')}` + (v.skills === 'chips'
+      ? `<div>${data.skills.map((s) => `<span style="display:inline-block;border:1px solid ${accent};color:${accent};padding:3px 11px;margin:0 6px 7px 0;border-radius:999px;font-size:${size - 1}px;font-weight:600;">${escapeHtml(s)}</span>`).join('')}</div>`
+      : `<p>${escapeHtml(data.skills.join('  •  '))}</p>`) : '',
+    certifications: (data.certifications || []).length ? `${head('Certifications')}<ul style="padding-left:18px;">${renderCertList(data.certifications)}</ul>` : '',
+  };
+  return `<div style="font-family:${v.font};padding:${v.dense ? 30 : 38}px;color:#17192e;font-size:${size}px;line-height:1.5;background:#fff;">
+    <div style="text-align:${v.align};${v.align === 'left' ? `border-left:6px solid ${accent};padding-left:18px;` : ''}">
+      <h1 style="margin:0;font-size:${v.dense ? 26 : 32}px;letter-spacing:-.5px;">${escapeHtml(data.fullName || 'Your Name')}</h1>
+      ${data.jobCategory ? `<p style="color:${accent};font-weight:700;margin:4px 0;">${escapeHtml(data.jobCategory)}</p>` : ''}
+      ${contact ? `<p style="font-size:${size - 1}px;color:#4b4f6e;">${contact}</p>` : ''}
+      ${renderLinksInline(data.links) ? `<p style="font-size:${size - 1}px;color:#4b4f6e;">${renderLinksInline(data.links)}</p>` : ''}
+    </div>
+    ${v.order.map((k) => sections[k] || '').join('')}
+  </div><style>.r-item{margin-bottom:12px}.r-muted{color:#6b7094;font-size:${size - .5}px}.r-link,.proj-link{color:${accent}}</style>`;
+}
+
+const DESIGN_FONTS = {
+  sans: "'Inter',Arial,sans-serif",
+  serif: "Georgia,'Times New Roman',serif",
+  mono: "'Courier New',monospace",
+  classic: "'Times New Roman',serif",
+};
+
 function renderResumeTemplate(templateName, data) {
-  if (templateName === 'classic') return renderClassicTemplate(data);
-  if (templateName === 'minimal') return renderMinimalTemplate(data);
-  if (templateName === 'creative') return renderCreativeTemplate(data);
-  if (templateName === 'executive') return renderExecutiveTemplate(data);
-  if (templateName === 'ats-compact') return renderAtsCompactTemplate(data);
-  if (templateName === 'corporate') return renderCorporateTemplate(data);
-  if (templateName === 'teal-column') return renderTealColumnTemplate(data);
-  return renderModernTemplate(data); // default
+  data = data || {};
+  let html;
+  if (ATS_VARIANTS[templateName]) html = renderAtsVariant(data, ATS_VARIANTS[templateName]);
+  else if (templateName === 'classic') html = renderClassicTemplate(data);
+  else if (templateName === 'minimal') html = renderMinimalTemplate(data);
+  else if (templateName === 'creative') html = renderCreativeTemplate(data);
+  else if (templateName === 'executive') html = renderExecutiveTemplate(data);
+  else if (templateName === 'ats-compact') html = renderAtsCompactTemplate(data);
+  else if (templateName === 'corporate') html = renderCorporateTemplate(data);
+  else if (templateName === 'teal-column') html = renderTealColumnTemplate(data);
+  else html = renderModernTemplate(data);
+  const font = DESIGN_FONTS[data.designFont];
+  return font ? `<div style="font-family:${font};">${html}</div>` : html;
 }

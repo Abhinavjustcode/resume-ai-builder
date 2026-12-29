@@ -15,9 +15,10 @@ running, and exactly which files/values are yours to fill in.
 - AI Auto-fill — **upload a .pdf, .docx, or .txt resume file**, or paste old resume/LinkedIn text, and the form fills itself in
 - Custom Links section (portfolio, Behance, certificate verification links, etc.)
 - Structured Certifications (name, issuer, date, verification link)
-- 8 selectable resume templates, each labeled ATS-Safe or Visual, with **real sample-data previews** so you can see exactly what each one looks like before choosing
-  - 🟢 ATS-Safe: ATS Compact ("Jake's Resume" style), Classic, Corporate, Minimal
-  - 🎨 Visual: Teal Two-Column, Modern, Creative, Executive
+- 16 selectable resume templates with category filters, search, ATS score badges, and **real sample-data previews**
+  - 🟢 ATS-Safe (12): Modern ATS, Tech ATS, Minimal Pro, Executive ATS, Compact ATS, Elegant ATS, Data/Analyst ATS, Fresher/Student ATS, ATS Compact, Classic, Corporate, Minimal
+  - 🎨 Visual: Modern Sidebar, Teal Two-Column, Creative Gradient, Executive Gold
+- Premium dark/light theme, animated landing page, dashboard, and builder design controls (template, accent color, font, preview zoom)
 - Real, crisp, selectable-text PDF download — built directly with vector text (no screenshot/rasterization), with automatic text wrapping so nothing runs off the page
 - Word (.doc) download as a second export option
 - Sticky Save/Download bar at the top of the Builder and Templates pages — no scrolling needed
