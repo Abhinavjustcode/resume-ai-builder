@@ -7,7 +7,7 @@ if (!isLoggedIn()) {
 const msgEl = document.getElementById('msg');
 const previewEl = document.getElementById('resumePreview');
 let loadedResumeData = null;
-let loadedTemplate = 'modern';
+let loadedTemplate = 'modern-ats';
 
 async function loadAndRender() {
   try {
@@ -18,7 +18,7 @@ async function loadAndRender() {
       return;
     }
     loadedResumeData = data;
-    loadedTemplate = data.template || 'modern';
+    loadedTemplate = typeof normalizeTemplateId === 'function' ? normalizeTemplateId(data.template) : (data.template || 'modern-ats');
     previewEl.innerHTML = renderResumeTemplate(loadedTemplate, data);
   } catch (err) {
     msgEl.className = 'error';

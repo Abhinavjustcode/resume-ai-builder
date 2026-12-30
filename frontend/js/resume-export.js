@@ -15,8 +15,8 @@ const PDF_CONTENT_WIDTH = PDF_PAGE_WIDTH - PDF_MARGIN * 2;
 const PDF_LAYOUTS = {
   'ref-classic-serif':   { font:'times', accent:[17,17,17], header:'center', heading:'caps-rule', exp:'role-first', skills:'comma', order:['summary','skills','experience','certifications','education','projects'] },
   'ref-teal-consultant': { font:'helvetica', accent:[31,111,122], header:'consultant', heading:'teal', exp:'company-role', skills:'dot', frame:true, order:['summary','education','experience','skills','projects','certifications'] },
-  'ref-medical':         { font:'helvetica', accent:[22,22,22], header:'center-caps', heading:'caps', exp:'italic-role', skills:'bullets', footer:'Reference available upon request', labels:{experience:'Clinical Experience',projects:'Volunteer Experience',certifications:'Certifications & Machines Handled'}, order:['summary','experience','projects','education','skills','certifications'] },
-  'ref-academic':        { font:'times', accent:[17,17,17], header:'center', heading:'caps-rule', exp:'academic', skills:'bullets', labels:{projects:'Organizational Experience / Awards',skills:'Skills & Interests'}, order:['summary','education','experience','projects','certifications','skills'] },
+  'ref-medical':         { font:'helvetica', accent:[22,22,22], header:'center-caps', heading:'caps', exp:'italic-role', skills:'bullets', footer:'Reference available upon request', labels:{experience:'Clinical Experience',projects:'Volunteer Experience',certifications:'Machines Handled'}, order:['summary','experience','projects','education','skills','certifications'] },
+  'ref-academic':        { font:'times', accent:[17,17,17], header:'center', heading:'caps-rule', exp:'academic', skills:'bullets', labels:{projects:'Organizational Experience / Awards',skills:'Skills & Interests'}, order:['education','summary','experience','projects','certifications','skills'] },
   'ref-teal-creative':   { font:'helvetica', accent:[46,139,148], header:'creative', heading:'teal-line', exp:'creative', skills:'twocol', labels:{summary:'Profile Summary'}, order:['summary','skills','education','experience','projects','certifications'] },
   'ref-dense-engineer':  { font:'helvetica', accent:[17,17,17], header:'dense', heading:'dense', exp:'dense', skills:'tech', dense:true, labels:{skills:'Technical Skills'}, order:['summary','skills','experience','projects','education','certifications'] },
   'ref-nasa-engineering':{ font:'helvetica', accent:[17,17,17], header:'center', heading:'underline', exp:'nasa', skills:'comma', labels:{experience:'Relevant Work Experience',skills:'Technical Skills'}, order:['summary','education','experience','projects','skills','certifications'] },
@@ -27,16 +27,7 @@ const PDF_LAYOUTS = {
   'executive-ats': { font:'times', accent:[180,83,9], header:'center', heading:'accent-rule', skills:'dot' },
   'compact-ats':   { font:'helvetica', accent:[17,24,39], header:'center', heading:'dense', dense:true, skills:'dot', order:['education','experience','projects','skills','certifications'] },
   'elegant-ats':   { font:'times', accent:[190,24,93], header:'center', heading:'accent-rule', skills:'dot' },
-  'data-ats':      { font:'helvetica', accent:[15,118,110], heading:'accent-rule', skills:'dot', order:['summary','skills','projects','experience','education','certifications'] },
   'fresher-ats':   { font:'helvetica', accent:[5,150,105], heading:'accent-rule', skills:'dot', order:['summary','education','projects','skills','experience','certifications'] },
-  'ats-compact':   { font:'helvetica', accent:[0,0,0], header:'center', heading:'dense', dense:true, skills:'tech', labels:{skills:'Technical Skills'}, order:['summary','education','experience','projects','skills','certifications'] },
-  'classic':       { font:'times', accent:[17,17,17], header:'center', heading:'caps-rule', skills:'dot' },
-  'corporate':     { font:'helvetica', accent:[26,77,143], header:'consultant', heading:'teal', frame:true, skills:'dot', order:['summary','education','experience','projects','skills','certifications'] },
-  'minimal':       { font:'helvetica', accent:[120,120,120], heading:'accent-rule', skills:'dot' },
-  'modern':        { font:'helvetica', accent:[30,42,74], header:'sidebar', heading:'spaced', sidebar:true, skills:'bullets', labels:{summary:'Profile',experience:'Work Experience'}, order:['summary','experience','projects'] },
-  'teal-column':   { font:'helvetica', accent:[20,184,166], header:'center', heading:'teal-line', skills:'twocol', labels:{summary:'Profile Summary'}, order:['summary','skills','experience','education','projects','certifications'] },
-  'creative':      { font:'helvetica', accent:[108,92,231], heading:'teal', skills:'dot', order:['summary','skills','experience','education','projects','certifications'] },
-  'executive':     { font:'times', accent:[138,109,31], header:'center', heading:'accent-rule', skills:'dot', labels:{summary:'Profile'} },
 };
 const PDF_DEFAULT_LAYOUT = { font:'helvetica', accent:[255,107,87], heading:'accent-rule', skills:'dot',
   order:['summary','experience','projects','education','skills','certifications'] };
@@ -53,7 +44,13 @@ function pdfLayoutFor(templateName, data) {
   return L;
 }
 
+function resumeFileName(data, ext) {
+  const base = String((data && data.fullName) || 'resume').trim().toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'resume';
+  return base + '-resume.' + ext;
+}
 function downloadResumeAsPdf(data, templateName) {
+  templateName = typeof normalizeTemplateId === 'function' ? normalizeTemplateId(templateName) : templateName;
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit: 'pt', format: 'a4' });
   const L = pdfLayoutFor(templateName, data);
@@ -108,9 +105,9 @@ function downloadResumeAsPdf(data, templateName) {
     }
     y = startY + lead * lines.length;
   };
-  const heading = (text, x, w) => {
+  const heading = (text, x, w, keepCase) => {
     need(30); y += L.dense ? 8 : 12;
-    const label = (L.heading === 'caps' || L.heading === 'caps-rule' || L.heading === 'dense' || L.heading === 'spaced' || L.heading === 'accent-rule')
+    const label = (!keepCase && (L.heading === 'caps' || L.heading === 'caps-rule' || L.heading === 'dense' || L.heading === 'spaced' || L.heading === 'accent-rule'))
       ? text.toUpperCase() : text;
     if (L.heading === 'teal' || L.heading === 'teal-line') {
       setF('bold', 12.5, A); doc.text(label, x, y);
@@ -255,7 +252,7 @@ function downloadResumeAsPdf(data, templateName) {
     } else if (L.exp === 'dense') {
       row(e.degree, '', x, w);
       para([e.institution, e.year ? '(' + e.year + ')' : '', e.percentage].filter(Boolean).join(' '), x, w);
-    } else if (templateName === 'ref-teal-consultant' || templateName === 'corporate') {
+    } else if (templateName === 'ref-teal-consultant') {
       bullets([e.degree, e.institution].filter(Boolean).join(' – ') + (e.year ? ', ' + e.year : '') +
         (e.percentage ? ' · ' + e.percentage : ''), x, w);
     } else {
@@ -265,7 +262,7 @@ function downloadResumeAsPdf(data, templateName) {
     y += 5;
   };
   const sections = {
-    summary: (x, w) => { if (data.summary) { heading(labels.summary, x, w); para(data.summary, x, w); } },
+    summary: (x, w) => { if (data.summary) { heading(labels.summary, x, w, templateName === 'ref-classic-serif'); para(data.summary, x, w); } },
     experience: (x, w) => { if ((data.experience || []).length) { heading(labels.experience, x, w); data.experience.forEach((e) => expBlock(e, x, w)); } },
     projects: (x, w) => {
       if (!(data.projects || []).length) return;
@@ -313,7 +310,7 @@ function downloadResumeAsPdf(data, templateName) {
     },
     certifications: (x, w) => {
       if (!(data.certifications || []).length || data._certsInSkills) return;
-      heading(labels.certifications, x, w);
+      heading(labels.certifications, x, w, templateName === 'ref-medical');
       data.certifications.forEach((c) => {
         if (templateName === 'ref-classic-serif') {
           row([c.name, c.issuer].filter(Boolean).join(' — '), c.date, x, w, { style: 'normal' });
@@ -381,12 +378,13 @@ function downloadResumeAsPdf(data, templateName) {
   }
   if (L.footer) { y += 14; need(16); para(L.footer, M, W, body, 'italic'); }
   delete data._certsInSkills;
-  doc.save('resume.pdf');
+  doc.save(resumeFileName(data, 'pdf'));
 }
 
 // Word-compatible export (.doc) using the exact on-screen template markup,
 // so the chosen layout (frame, sidebar, headings) carries into Word/Docs.
 function downloadResumeAsWord(templateName, data) {
+  templateName = typeof normalizeTemplateId === 'function' ? normalizeTemplateId(templateName) : templateName;
   const bodyHtml = renderResumeTemplate(templateName, data);
   const fullHtml = `
     <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
@@ -399,7 +397,7 @@ function downloadResumeAsWord(templateName, data) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'resume.doc';
+  link.download = resumeFileName(data, 'doc');
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -408,6 +406,7 @@ function downloadResumeAsWord(templateName, data) {
 
 // Small reusable dropdown: "Download as PDF" / "Download as Word".
 function showDownloadMenu(anchorBtn, templateName, getData) {
+  templateName = typeof normalizeTemplateId === 'function' ? normalizeTemplateId(templateName) : templateName;
   const existing = document.getElementById('downloadMenu');
   if (existing) existing.remove();
   const menu = document.createElement('div');

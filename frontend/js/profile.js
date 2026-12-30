@@ -131,7 +131,7 @@ async function loadResumeList() {
       card.querySelector('.download-btn').addEventListener('click', async (e) => {
         try {
           const fullResume = await apiRequest(`/resume/${id}`, 'GET', null, true);
-          showDownloadMenu(e.currentTarget, fullResume.template || 'modern', () => fullResume);
+          showDownloadMenu(e.currentTarget, typeof normalizeTemplateId === 'function' ? normalizeTemplateId(fullResume.template) : (fullResume.template || 'modern-ats'), () => fullResume);
         } catch (err) {
           showToast(err.message, 'error');
         }

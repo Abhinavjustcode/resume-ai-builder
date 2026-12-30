@@ -65,7 +65,7 @@ const resumeSchema = new mongoose.Schema({
   skills: [String],
   certifications: [certificationSchema],
 
-  template: { type: String, default: 'modern' }, // which resume design the user picked
+  template: { type: String, default: 'modern-ats' }, // which resume design the user picked
   designAccent: { type: String, default: '' }, // hex accent color override
   designFont: { type: String, default: '' },   // sans | serif | mono | classic
 

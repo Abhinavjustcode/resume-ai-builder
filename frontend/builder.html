@@ -15,10 +15,10 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <script>
   // Point pdf.js to its worker file (required for it to run)
-  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 </script>
 </head>
-<body>
+<body class="builder-body">
 
 <nav aria-label="Main navigation">
   <a class="logo" href="index.html" aria-label="ResumeAI home">Resume<em>AI</em></a>
@@ -35,7 +35,13 @@
   <span class="save-status" id="msg"></span>
   <button type="button" id="newResumeBtn" class="secondary-btn side-toolbar-btn">+ New Resume</button>
   <button id="saveBtn" class="side-toolbar-btn">Save</button>
-  <button type="button" id="downloadBtn" class="secondary-btn side-toolbar-btn">Download</button>
+  <button type="button" id="downloadBtn" class="primary-btn side-toolbar-btn">⬇ Download</button>
+</div>
+<div class="sticky-action-bar builder-download-bar" aria-label="Save and download">
+  <span class="save-status" id="stickyMsg">Your resume, ready when you are</span>
+  <button type="button" id="stickySaveBtn" class="secondary-btn">Save</button>
+  <button type="button" id="downloadPdfBtn" class="primary-btn">⬇ Download PDF</button>
+  <button type="button" id="downloadWordBtn" class="secondary-btn">Download Word</button>
 </div>
 
 <div class="builder-page">
@@ -73,15 +79,15 @@
   <div class="builder-layout">
     <div class="builder-form-panel">
       <div class="tab-bar">
-        <button type="button" class="tab-btn selected" data-tab="basic">Basic Info</button>
-        <button type="button" class="tab-btn" data-tab="links">Links</button>
-        <button type="button" class="tab-btn" data-tab="experience">Experience</button>
-        <button type="button" class="tab-btn" data-tab="projects">Projects</button>
-        <button type="button" class="tab-btn" data-tab="education">Education</button>
-        <button type="button" class="tab-btn" data-tab="skills">Skills</button>
+        <button type="button" class="tab-btn selected" data-tab="basic">Basic Info <span class="tab-check" data-check="basic" aria-hidden="true"></span></button>
+        <button type="button" class="tab-btn" data-tab="links">Links <span class="tab-check" data-check="links" aria-hidden="true"></span></button>
+        <button type="button" class="tab-btn" data-tab="experience">Experience <span class="tab-check" data-check="experience" aria-hidden="true"></span></button>
+        <button type="button" class="tab-btn" data-tab="projects">Projects <span class="tab-check" data-check="projects" aria-hidden="true"></span></button>
+        <button type="button" class="tab-btn" data-tab="education">Education <span class="tab-check" data-check="education" aria-hidden="true"></span></button>
+        <button type="button" class="tab-btn" data-tab="skills">Skills <span class="tab-check" data-check="skills" aria-hidden="true"></span></button>
       </div>
 
-      <div class="tab-content" id="tab-basic">
+      <div class="tab-content active" id="tab-basic">
         <label class="field-label">Resume title (for your own reference, e.g. "Base Resume" or "Tailored - Google SDE")</label>
         <input type="text" id="resumeTitle" placeholder="Untitled Resume" style="margin-bottom:18px;" />
 
@@ -98,7 +104,10 @@
         <select id="jobCategory"></select>
 
         <label class="field-label">Professional summary</label>
-        <textarea id="summary" placeholder="2-3 sentences about who you are professionally"></textarea>
+        <p class="hint field-hint">2–3 sentences: role + experience + top skills + one measurable win. <span id="summaryCount"></span></p>
+        <textarea id="summary" placeholder="e.g. Backend developer with 3 years building Node.js APIs serving 100k users, cutting latency by 40%."></textarea>
+        <div class="ai-improve-row"><button type="button" class="ai-improve-btn" data-improve="summary" data-target="summary">✨ Improve with AI</button></div>
+        <div class="ai-suggestion hidden" id="suggest-summary" aria-live="polite"></div>
       </div>
 
       <div class="tab-content hidden" id="tab-links">
@@ -108,24 +117,26 @@
       </div>
 
       <div class="tab-content hidden" id="tab-experience">
-        <div id="experienceList"></div>
+        <p class="hint field-hint">One achievement per line. Start with an action verb and add numbers — or write roughly and tap ✨ Improve with AI.</p><div id="experienceList"></div>
         <button type="button" class="secondary-btn" id="addExperience">+ Add Experience</button>
       </div>
 
       <div class="tab-content hidden" id="tab-projects">
-        <div id="projectsList"></div>
+        <p class="hint field-hint">What you built, the tech used, and the result. Rough draft is fine — AI can polish it ATS-style.</p><div id="projectsList"></div>
         <button type="button" class="secondary-btn" id="addProject">+ Add Project</button>
       </div>
 
       <div class="tab-content hidden" id="tab-education">
-        <div id="educationList"></div>
+        <p class="hint field-hint">Degree, institution, year, and score/CGPA if strong.</p><div id="educationList"></div>
         <button type="button" class="secondary-btn" id="addEducation">+ Add Education</button>
       </div>
 
       <div class="tab-content hidden" id="tab-skills">
-        <p class="hint">Suggested for your selected category (click to add):</p>
+        <p class="hint">Aim for 8–14 skills that match the job description. Suggested for your category (click to add):</p>
         <div id="skillSuggestions" class="chip-row"></div>
         <input type="text" id="skillInput" placeholder="Type a skill and press Enter" />
+        <div class="ai-improve-row"><button type="button" class="ai-improve-btn" data-improve="skills">✨ Suggest skills with AI</button></div>
+        <div class="ai-suggestion hidden" id="suggest-skills" aria-live="polite"></div>
         <div id="skillChips" class="chip-row"></div>
 
         <label class="field-label" style="margin-top:20px; display:block;">Certifications</label>

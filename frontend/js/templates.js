@@ -108,7 +108,7 @@ document.getElementById('templateSearch')?.addEventListener('input', applyFilter
 async function loadCurrentTemplate() {
   try {
     const data = await loadCurrentResume();
-    if (data && data.template) selectedTemplate = data.template;
+    if (data && data.template) selectedTemplate = typeof normalizeTemplateId === 'function' ? normalizeTemplateId(data.template) : data.template;
   } catch (err) { console.error(err); }
   markSelected();
 }

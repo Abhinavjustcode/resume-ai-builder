@@ -14,14 +14,22 @@ const ACCENTS = ['#ff6b57','#2a9d8f','#e8a13a','#6fa860','#8f7fe8','#f27d9d','#1
 let resumeType = 'base';
 
 // ---------- Tabs ----------
-document.querySelectorAll('.tab-btn').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('selected'));
-    document.querySelectorAll('.tab-content').forEach((c) => c.classList.add('hidden'));
-    btn.classList.add('selected');
-    document.getElementById('tab-' + btn.dataset.tab).classList.remove('hidden');
+function activateTab(name) {
+  document.querySelectorAll('.tab-btn').forEach((b) => {
+    const on = b.dataset.tab === name;
+    b.classList.toggle('selected', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
+  document.querySelectorAll('.tab-content').forEach((c) => {
+    const on = c.id === 'tab-' + name;
+    c.classList.toggle('active', on);
+    c.classList.toggle('hidden', !on);
+  });
+}
+document.querySelectorAll('.tab-btn').forEach((btn) => {
+  btn.addEventListener('click', () => activateTab(btn.dataset.tab));
 });
+activateTab('basic');
 
 // ---------- Resume type toggle ----------
 const baseBtn = document.getElementById('baseBtn');
@@ -106,7 +114,7 @@ function addLinkRow(data = {}) {
       <input type="text" class="link-label" placeholder="Label (e.g. Portfolio, Behance)" />
       <input type="text" class="link-url" placeholder="https://..." />
     </div>
-    <button type="button" class="remove-btn">Remove</button>
+    <div class="row-actions"><button type="button" class="move-btn" data-move="-1" aria-label="Move up">↑</button><button type="button" class="move-btn" data-move="1" aria-label="Move down">↓</button><button type="button" class="remove-btn">Remove</button></div>
   `;
   row.querySelector('.remove-btn').addEventListener('click', () => { row.remove(); schedulePreviewUpdate(); });
   row.querySelector('.link-label').value=data.label||''; row.querySelector('.link-url').value=data.url||'';
@@ -125,7 +133,7 @@ function addCertificationRow(data = {}) {
       <input type="text" class="cert-date" placeholder="Date (e.g. April 2025)" />
       <input type="text" class="cert-link" placeholder="Verification link (optional)" />
     </div>
-    <button type="button" class="remove-btn">Remove</button>
+    <div class="row-actions"><button type="button" class="move-btn" data-move="-1" aria-label="Move up">↑</button><button type="button" class="move-btn" data-move="1" aria-label="Move down">↓</button><button type="button" class="remove-btn">Remove</button></div>
   `;
   row.querySelector('.remove-btn').addEventListener('click', () => { row.remove(); schedulePreviewUpdate(); });
   row.querySelector('.cert-name').value=data.name||''; row.querySelector('.cert-issuer').value=data.issuer||''; row.querySelector('.cert-date').value=data.date||''; row.querySelector('.cert-link').value=data.link||'';
@@ -144,7 +152,7 @@ function addEducationRow(data = {}) {
       <input type="text" class="edu-year" placeholder="Year (e.g. 2022-2026)" />
       <input type="text" class="edu-percentage" placeholder="Percentage / CGPA" />
     </div>
-    <button type="button" class="remove-btn">Remove</button>
+    <div class="row-actions"><button type="button" class="move-btn" data-move="-1" aria-label="Move up">↑</button><button type="button" class="move-btn" data-move="1" aria-label="Move down">↓</button><button type="button" class="remove-btn">Remove</button></div>
   `;
   row.querySelector('.remove-btn').addEventListener('click', () => { row.remove(); schedulePreviewUpdate(); });
   row.querySelector('.edu-degree').value=data.degree||''; row.querySelector('.edu-institution').value=data.institution||''; row.querySelector('.edu-year').value=data.year||''; row.querySelector('.edu-percentage').value=data.percentage||'';
@@ -163,7 +171,9 @@ function addExperienceRow(data = {}) {
       <input type="text" class="exp-location" placeholder="Location (e.g. Remote, City)" />
     </div>
     <textarea class="exp-description" placeholder="What did you do? One achievement per line works best"></textarea>
-    <button type="button" class="remove-btn">Remove</button>
+    <div class="ai-improve-row"><button type="button" class="ai-improve-btn" data-improve="experience">✨ Improve with AI</button></div>
+    <div class="ai-suggestion hidden" aria-live="polite"></div>
+    <div class="row-actions"><button type="button" class="move-btn" data-move="-1" aria-label="Move up">↑</button><button type="button" class="move-btn" data-move="1" aria-label="Move down">↓</button><button type="button" class="remove-btn">Remove</button></div>
   `;
   row.querySelector('.remove-btn').addEventListener('click', () => { row.remove(); schedulePreviewUpdate(); });
   row.querySelector('.exp-company').value=data.company||''; row.querySelector('.exp-role').value=data.role||''; row.querySelector('.exp-duration').value=data.duration||''; row.querySelector('.exp-location').value=data.location||''; row.querySelector('.exp-description').value=data.description||'';
@@ -176,12 +186,14 @@ function addProjectRow(data = {}) {
   row.className = 'entry-row';
   row.innerHTML = `
     <input type="text" class="proj-title" placeholder="Project title" />
-    <textarea class="proj-description" placeholder="Short description"></textarea>
+    <textarea class="proj-description" placeholder="What you built, tech used, and the result — rough is fine, AI can polish it"></textarea>
+    <div class="ai-improve-row"><button type="button" class="ai-improve-btn" data-improve="project">✨ Improve with AI</button></div>
+    <div class="ai-suggestion hidden" aria-live="polite"></div>
     <div class="grid-2">
       <input type="text" class="proj-link" placeholder="Live demo / preview link" />
       <input type="text" class="proj-github" placeholder="GitHub / source code link" />
     </div>
-    <button type="button" class="remove-btn">Remove</button>
+    <div class="row-actions"><button type="button" class="move-btn" data-move="-1" aria-label="Move up">↑</button><button type="button" class="move-btn" data-move="1" aria-label="Move down">↓</button><button type="button" class="remove-btn">Remove</button></div>
   `;
   row.querySelector('.remove-btn').addEventListener('click', () => { row.remove(); schedulePreviewUpdate(); });
   row.querySelector('.proj-title').value=data.title||''; row.querySelector('.proj-description').value=data.description||''; row.querySelector('.proj-link').value=data.link||''; row.querySelector('.proj-github').value=data.githubLink||'';
@@ -277,6 +289,21 @@ function updateProgress() {
   bar.style.width = pct + '%';
   label.textContent = `Resume ${pct}% complete`;
   if (missingEl) missingEl.textContent = missing.length ? `Next: add ${missing.slice(0, 3).join(', ')}` : 'Looking complete — save and download!';
+  const data = collectFormData();
+  const sectionDone = {
+    basic: !!(data.fullName && /[^@\s]+@[^@\s]+\.[^@\s]+/.test(data.email || '')),
+    links: !!(data.linkedin || data.github || data.links.length),
+    experience: data.experience.length > 0,
+    projects: data.projects.length > 0,
+    education: data.education.length > 0,
+    skills: data.skills.length >= 5,
+  };
+  document.querySelectorAll('[data-check]').forEach((el) => {
+    el.textContent = sectionDone[el.dataset.check] ? '✓' : '';
+    el.closest('.tab-btn')?.classList.toggle('done', !!sectionDone[el.dataset.check]);
+  });
+  const sc = document.getElementById('summaryCount');
+  if (sc) { const w = (data.summary || '').split(/\s+/).filter(Boolean).length; sc.textContent = w ? `(${w} words${w < 25 ? ' — aim for 40–70' : w > 90 ? ' — a bit long' : ' — good length'})` : ''; }
 }
 function scheduleAutosave() {
   if (!builderReady) return;
@@ -453,7 +480,7 @@ async function loadResume() {
       (data.certifications || []).forEach((cert) => addCertificationRow(cert));
       (data.links || []).forEach((link) => addLinkRow(link));
 
-      selectedTemplate = data.template || 'modern-ats';
+      selectedTemplate = typeof normalizeTemplateId === 'function' ? normalizeTemplateId(data.template) : (data.template || 'modern-ats');
       designAccent = data.designAccent || '';
       designFont = data.designFont || '';
       setResumeType(data.resumeType || 'base');
@@ -492,11 +519,25 @@ document.getElementById('saveBtn').addEventListener('click', async (e) => {
 });
 
 // ---------- Download (PDF or Word, via dropdown) ----------
-document.getElementById('downloadBtn').addEventListener('click', (e) => {
+function downloadHint() {
   const problem = validateForDownload(collectFormData());
-  if (problem) { showToast(problem, 'error'); return; }
+  if (problem) showToast(problem + ' Downloading anyway — you can fix it and re-download.', 'info');
+}
+document.getElementById('downloadBtn').addEventListener('click', (e) => {
+  downloadHint();
   showDownloadMenu(e.currentTarget, selectedTemplate, collectFormData);
 });
+document.getElementById('downloadPdfBtn')?.addEventListener('click', () => {
+  downloadHint();
+  try { downloadResumeAsPdf(collectFormData(), selectedTemplate); showToast('PDF downloaded — ATS-ready selectable text.', 'success'); }
+  catch (err) { showToast('PDF failed: ' + err.message, 'error'); }
+});
+document.getElementById('downloadWordBtn')?.addEventListener('click', () => {
+  downloadHint();
+  try { downloadResumeAsWord(selectedTemplate, collectFormData()); showToast('Word file downloaded.', 'success'); }
+  catch (err) { showToast('Word download failed: ' + err.message, 'error'); }
+});
+document.getElementById('stickySaveBtn')?.addEventListener('click', () => document.getElementById('saveBtn').click());
 
 // ---------- Full Screen Preview ----------
 document.getElementById('fullscreenBtn').addEventListener('click', () => {
@@ -535,5 +576,76 @@ document.getElementById('sampleDataBtn')?.addEventListener('click', () => {
   showToast('Sample data loaded — edit it to make it yours.', 'info');
 });
 
-initDesignControls();
-loadResume();
+// ---------- AI suggestions (Improve with AI) ----------
+function aiContextFor(type, row) {
+  const data = collectFormData();
+  return {
+    role: row?.querySelector('.exp-role')?.value || data.targetJobTitle || data.jobCategory || '',
+    title: row?.querySelector('.proj-title')?.value || data.targetJobTitle || '',
+    keywords: data.jobDescription ? data.jobDescription.slice(0, 600) : (data.targetJobTitle || ''),
+    skills: data.skills,
+  };
+}
+function showAiSuggestion(panel, improved, source, onApply) {
+  panel.classList.remove('hidden');
+  panel.innerHTML = '';
+  const head = document.createElement('div');
+  head.className = 'ai-suggestion-head';
+  head.textContent = source === 'ai' ? '✨ AI suggestion — ATS-friendly version' : '✨ Suggestion (generated locally)';
+  const body = document.createElement('div');
+  body.className = 'ai-suggestion-body';
+  body.textContent = improved;
+  const actions = document.createElement('div');
+  actions.className = 'ai-suggestion-actions';
+  const mk = (label, cls, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = label; b.addEventListener('click', fn); actions.appendChild(b); return b; };
+  mk('Apply', 'ai-apply-btn', () => { onApply(improved); panel.classList.add('hidden'); schedulePreviewUpdate(); scheduleAutosave(); showToast('Applied — review and tweak before saving.', 'success'); });
+  mk('Copy', 'secondary-btn', async () => { try { await navigator.clipboard.writeText(improved); showToast('Copied.', 'success'); } catch { showToast('Copy failed — select the text manually.', 'error'); } });
+  mk('Dismiss', 'secondary-btn', () => panel.classList.add('hidden'));
+  panel.append(head, body, actions);
+}
+async function runAiImprove(btn) {
+  const type = btn.dataset.improve;
+  const row = btn.closest('.entry-row');
+  let target = null; let panel = null; let text = '';
+  if (type === 'summary') { target = document.getElementById('summary'); panel = document.getElementById('suggest-summary'); text = target.value; }
+  else if (type === 'skills') { panel = document.getElementById('suggest-skills'); text = currentSkills.join(', '); }
+  else if (type === 'experience') { target = row?.querySelector('.exp-description'); panel = row?.querySelector('.ai-suggestion'); text = target?.value || ''; }
+  else if (type === 'project') { target = row?.querySelector('.proj-description'); panel = row?.querySelector('.ai-suggestion'); text = target?.value || ''; }
+  if (!panel) return;
+  if (type !== 'skills' && text.trim().length < 12) { showToast('Write a rough line first — AI will polish it.', 'info'); target?.focus(); return; }
+  setBusy(btn, true, '✨ Thinking…');
+  try {
+    const data = await apiRequest('/ai/improve', 'POST', { type, text, context: aiContextFor(type, row) }, true);
+    showAiSuggestion(panel, data.improved || '', data.source, (improved) => {
+      if (type === 'skills') {
+        improved.split(',').map((x) => x.trim()).filter(Boolean).forEach(addSkill);
+      } else if (target) { target.value = improved; }
+    });
+    const regen = document.createElement('button');
+    regen.type = 'button'; regen.className = 'secondary-btn'; regen.textContent = 'Regenerate';
+    regen.addEventListener('click', () => runAiImprove(btn));
+    panel.querySelector('.ai-suggestion-actions')?.appendChild(regen);
+  } catch (err) {
+    showToast('AI suggestion failed: ' + err.message, 'error');
+  } finally { setBusy(btn, false); }
+}
+document.addEventListener('click', (e) => {
+  const aiBtn = e.target.closest?.('[data-improve]');
+  if (aiBtn) { runAiImprove(aiBtn); return; }
+  const moveBtn = e.target.closest?.('.move-btn');
+  if (moveBtn) {
+    const row = moveBtn.closest('.entry-row');
+    const dir = Number(moveBtn.dataset.move);
+    const sibling = dir < 0 ? row.previousElementSibling : row.nextElementSibling;
+    if (row && sibling) {
+      if (dir < 0) row.parentNode.insertBefore(row, sibling);
+      else row.parentNode.insertBefore(sibling, row);
+      schedulePreviewUpdate(); scheduleAutosave();
+    }
+  }
+});
+
+// Defensive init: one failing widget must never kill the form.
+function safeInit(fn, label) { try { fn(); } catch (err) { console.error(label, err); } }
+safeInit(initDesignControls, 'design controls');
+safeInit(() => { loadResume(); }, 'load resume');
