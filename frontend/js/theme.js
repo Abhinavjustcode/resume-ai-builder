@@ -2,7 +2,7 @@
 (function () {
   var saved = null;
   try { saved = localStorage.getItem('resumeai-theme'); } catch (e) {}
-  document.documentElement.dataset.theme = saved === 'light' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = saved === 'dark' ? 'dark' : 'light';
 
   function ready(fn) {
     if (document.readyState !== 'loading') fn();
@@ -18,7 +18,7 @@
       btn.className = 'theme-toggle';
       btn.setAttribute('aria-label', 'Toggle dark and light theme');
       btn.title = 'Toggle theme';
-      var paint = function () { btn.textContent = document.documentElement.dataset.theme === 'light' ? '🌙' : '☀️'; };
+      var paint = function () { btn.textContent = document.documentElement.dataset.theme === 'light' ? '🌙' : '🌻'; };
       paint();
       btn.addEventListener('click', function () {
         var next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
@@ -89,5 +89,37 @@
       });
       mock.addEventListener('pointerleave', function () { mock.style.transform = ''; });
     }
+  });
+})();
+
+// Warm-theme delight: hero sticker parallax + gentle magnetic primary buttons.
+(function () {
+  if (!matchMedia('(pointer:fine)').matches) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.addEventListener('DOMContentLoaded', function () {
+    var hero = document.querySelector('.hero');
+    if (hero) {
+      var layers = hero.querySelectorAll('.sticker,.kw-badge,.mini-card');
+      hero.addEventListener('pointermove', function (e) {
+        var r = hero.getBoundingClientRect();
+        var dx = (e.clientX - r.left) / r.width - 0.5;
+        var dy = (e.clientY - r.top) / r.height - 0.5;
+        layers.forEach(function (el, i) {
+          var depth = 6 + i * 4;
+          el.style.translate = (dx * depth) + 'px ' + (dy * depth) + 'px';
+        });
+      });
+      hero.addEventListener('pointerleave', function () {
+        layers.forEach(function (el) { el.style.translate = ''; });
+      });
+    }
+    document.querySelectorAll('.btn-link.primary,.cta-band .btn-link').forEach(function (btn) {
+      btn.addEventListener('pointermove', function (e) {
+        var r = btn.getBoundingClientRect();
+        btn.style.translate = ((e.clientX - r.left) / r.width - 0.5) * 6 + 'px ' +
+          ((e.clientY - r.top) / r.height - 0.5) * 5 + 'px';
+      });
+      btn.addEventListener('pointerleave', function () { btn.style.translate = ''; });
+    });
   });
 })();

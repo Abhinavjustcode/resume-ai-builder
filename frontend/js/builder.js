@@ -10,7 +10,7 @@ let selectedTemplate = 'modern-ats';
 let designAccent = '';
 let designFont = '';
 let previewZoom = 1;
-const ACCENTS = ['#6d4bd8','#0284c7','#059669','#be185d','#b45309','#111827','#dc2626','#0f766e'];
+const ACCENTS = ['#ff6b57','#2a9d8f','#e8a13a','#6fa860','#8f7fe8','#f27d9d','#1f6f7a','#22304a'];
 let resumeType = 'base';
 
 // ---------- Tabs ----------

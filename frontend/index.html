@@ -3,18 +3,19 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="description" content="ResumeAI — build an ATS-friendly resume with 16 modern templates, AI auto-fill, ATS score analysis, and one-click PDF download." />
+<meta name="description" content="ResumeAI — build a beautiful ATS-friendly resume with 24 templates, AI auto-fill, ATS score analysis, and one-click PDF & Word download." />
 <title>ResumeAI — AI Resume Builder & ATS Analyzer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
-<script>try{document.documentElement.dataset.theme=localStorage.getItem("resumeai-theme")==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("resumeai-theme")==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
 <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
 <nav aria-label="Main navigation">
   <a class="logo" href="index.html" aria-label="ResumeAI home">Resume<em>AI</em></a>
   <div>
-    <a href="#templates">Templates</a><a href="#features">Features</a><a href="#pricing">Pricing</a>
+    <a href="#templates">Templates</a><a href="#features">Features</a><a href="#ats-demo">ATS Demo</a><a href="#pricing">Pricing</a>
     <a href="login.html">Login</a><a href="signup.html">Sign Up</a>
   </div>
 </nav>
@@ -22,113 +23,201 @@
 <header class="hero">
   <div class="hero-grid">
     <div>
-      <p class="hero-eyebrow">✨ 16 templates · AI ATS score · PDF in minutes</p>
-      <h1>Your resume,<br /><span class="grad-text">engineered to get hired.</span></h1>
-      <p class="lead">Build a modern, ATS-friendly resume with AI auto-fill, check it against a real job description, fix missing keywords, and download a crisp PDF — all in one beautiful workspace.</p>
+      <p class="hero-eyebrow">🌻 24 templates · AI ATS score · PDF in minutes</p>
+      <h1>A resume that feels <span class="hl">beautiful</span> — and <span class="hl-coral">gets you hired.</span></h1>
+      <p class="lead">Pick from 24 colorful, recruiter-loved templates, let AI fill and polish your story, check your ATS score against the real job post, and download a crisp PDF or Word file. Warm, friendly, and seriously effective.</p>
       <div class="hero-actions">
         <a class="btn-link primary" href="signup.html">Build my resume free →</a>
-        <a class="btn-link ghost" href="#templates">See templates</a>
+        <a class="btn-link ghost" href="#templates">Browse templates</a>
       </div>
       <div class="hero-stats" aria-label="Highlights">
-        <span><strong data-count="16">0</strong>modern templates</span>
-        <span><strong data-count="12" data-suffix="+">0</strong>ATS-friendly designs</span>
-        <span><strong data-count="92" data-suffix="%">0</strong>avg. ATS match goal</span>
-        <span><strong>PDF</strong>+ Word export</span>
+        <span><strong data-count="24">0</strong>templates to love</span>
+        <span><strong data-count="17" data-suffix="+">0</strong>ATS-friendly designs</span>
+        <span><strong data-count="92" data-suffix="%">0</strong>ATS match goal</span>
+        <span><strong>PDF + Word</strong>one-click download</span>
       </div>
     </div>
     <div class="mock-wrap" aria-hidden="true">
+      <span class="sticker s1">✨ ATS-safe</span>
+      <span class="sticker s2">🎨 24 designs</span>
+      <div class="mini-card mini-a"><b>Ananya Rao</b><span>Product Designer</span>
+        <div class="mock-head butter"></div><div class="mock-line"></div><div class="mock-line w60"></div>
+        <div class="mock-head teal"></div><div class="mock-line w80"></div><div class="mock-line w45"></div></div>
       <div class="resume-mock">
         <h3>Priya Sharma</h3>
         <p class="role">Software Engineer · Bengaluru</p>
         <div class="mock-head"></div>
         <div class="mock-line w80"></div><div class="mock-line"></div><div class="mock-line w60"></div>
-        <div class="mock-head"></div>
+        <div class="mock-head teal"></div>
         <div class="mock-line"></div><div class="mock-line w80"></div><div class="mock-line w45"></div>
+        <div class="mock-head lav"></div>
+        <div class="mock-line w60"></div><div class="mock-line"></div>
         <div class="mock-chips"><span>Node.js</span><span>React</span><span>AWS</span><span>Docker</span><span>MongoDB</span></div>
-        <div class="ats-badge"><b>92</b><small>ATS SCORE</small></div>
+        <div class="ats-badge" style="--p:92"><b data-count="92">0</b><small>ATS SCORE</small></div>
         <div class="kw-badge">🎯 18/20 keywords matched</div>
       </div>
+      <div class="mini-card mini-b"><b>Rohan Mehta</b><span>Data Analyst</span>
+        <div class="mock-head lav"></div><div class="mock-line w80"></div><div class="mock-line"></div>
+        <div class="mock-chips"><span>SQL</span><span>Python</span><span>Tableau</span></div></div>
     </div>
   </div>
 </header>
 
+<div class="marquee" aria-hidden="true"><div class="marquee-track" id="marqueeTrack"></div></div>
+
 <section class="section reveal" id="features">
-  <div class="section-head"><h2>Everything you need to beat the ATS</h2><p>Not just a pretty template — a full toolkit that writes, scores, and polishes your resume with AI.</p></div>
+  <div class="section-head"><span class="eyebrow coral">Why ResumeAI</span>
+    <h2>Everything you need to beat the ATS</h2>
+    <p>Not just a pretty template — a friendly little studio that writes, scores, and polishes your resume with AI.</p></div>
   <div class="bento">
-    <div class="feature-card wide"><span class="emoji">🧠</span><h4>AI ATS Analyzer</h4><p>Paste a job description and get a strict ATS parse score, keyword match, missing keywords, and rewritten bullet examples — graded like a real recruiter.</p></div>
-    <div class="feature-card"><span class="emoji">⚡</span><h4>AI Auto-Fill</h4><p>Upload a PDF/DOCX or paste LinkedIn text. The form fills itself.</p></div>
-    <div class="feature-card"><span class="emoji">🎨</span><h4>16 Templates</h4><p>ATS-safe, tech, executive, creative — switch anytime, preview live.</p></div>
+    <div class="feature-card wide"><span class="emoji">🧠</span><h4>AI ATS Analyzer</h4><p>Paste a job description and get a strict ATS parse score, keyword match, missing keywords, and rewritten bullet examples — graded like a real recruiter, explained like a friend.</p></div>
+    <div class="feature-card"><span class="emoji">⚡</span><h4>AI Auto-Fill</h4><p>Upload a PDF/DOCX or paste your LinkedIn text. The form fills itself.</p></div>
+    <div class="feature-card"><span class="emoji">🎨</span><h4>24 Templates</h4><p>ATS-safe, consultant, medical, academic, creative — switch anytime, preview live.</p></div>
     <div class="feature-card"><span class="emoji">💬</span><h4>AI Coach Chat</h4><p>Ask anything, anytime — summary tips, keyword help, template advice.</p></div>
     <div class="feature-card"><span class="emoji">💾</span><h4>Autosave + Versions</h4><p>Base and job-tailored resumes, saved automatically as you type.</p></div>
-    <div class="feature-card wide"><span class="emoji">📄</span><h4>Crisp PDF &amp; Word Export</h4><p>Real selectable text that ATS systems can actually read — no blurry screenshots, clean A4 page breaks.</p></div>
-  </div>
-</section>
-
-<section class="section reveal">
-  <div class="section-head"><h2>From blank page to shortlisted</h2><p>Three steps. Ten minutes. One resume that works as hard as you do.</p></div>
-  <div class="how-it-works">
-    <div><div class="step-num">01</div><h3>Pick a template</h3><p>Filter by ATS-friendly, tech, executive or creative — every preview uses real sample data.</p></div>
-    <div><div class="step-num">02</div><h3>Build with AI help</h3><p>Auto-fill from a file, tweak accent colors and fonts, watch the live preview update instantly.</p></div>
-    <div><div class="step-num">03</div><h3>Analyze &amp; download</h3><p>Check your ATS score against the job post, fix the gaps, export PDF or Word.</p></div>
+    <div class="feature-card wide"><span class="emoji">📄</span><h4>Crisp PDF &amp; Word Export</h4><p>Your chosen template layout, real selectable text that ATS systems can actually read — no blurry screenshots, clean A4 page breaks.</p></div>
   </div>
 </section>
 
 <section class="section reveal" id="templates">
-  <div class="section-head"><h2>Templates recruiters — and robots — love</h2><p>Single-column, standard headings, clean typography. Designed for 2026 hiring pipelines.</p></div>
-  <div class="showcase">
-    <div class="showcase-card" style="border-top-color:#7c5cff"><b>Modern ATS</b><br /><small>ATS-SAFE · 98 parse score</small><div class="mock-line w80"></div><div class="mock-line"></div><div class="mock-line w60"></div></div>
-    <div class="showcase-card" style="border-top-color:#0891b2"><b>Tech ATS</b><br /><small>ATS-SAFE · skills-first</small><div class="mock-line"></div><div class="mock-line w45"></div><div class="mock-line w80"></div></div>
-    <div class="showcase-card" style="border-top-color:#d4af37"><b>Executive ATS</b><br /><small>ATS-SAFE · senior roles</small><div class="mock-line w60"></div><div class="mock-line w80"></div><div class="mock-line"></div></div>
-    <div class="showcase-card" style="border-top-color:#ec4899"><b>Creative</b><br /><small>VISUAL · design &amp; marketing</small><div class="mock-line w80"></div><div class="mock-line w45"></div><div class="mock-line"></div></div>
-    <div class="showcase-card" style="border-top-color:#059669"><b>Fresher / Student</b><br /><small>ATS-SAFE · projects-first</small><div class="mock-line"></div><div class="mock-line w60"></div><div class="mock-line w80"></div></div>
+  <div class="section-head"><span class="eyebrow sage">Template gallery</span>
+    <h2>Templates recruiters — and robots — love</h2>
+    <p>Real previews with sample data. Scroll through, hover to peek, click to start building with one.</p></div>
+  <div class="carousel">
+    <button type="button" class="carousel-btn prev" id="carPrev" aria-label="Previous templates">←</button>
+    <div class="carousel-track" id="templateCarousel"></div>
+    <button type="button" class="carousel-btn next" id="carNext" aria-label="Next templates">→</button>
   </div>
-  <p style="text-align:center;margin-top:30px"><a class="btn-link" href="signup.html">Explore all 16 templates →</a></p>
+  <p style="text-align:center;margin-top:14px"><a class="btn-link" href="signup.html">Explore all 24 templates →</a></p>
+</section>
+
+<section class="section reveal" id="ats-demo">
+  <div class="ats-demo">
+    <div>
+      <span class="eyebrow teal">Try it live</span>
+      <h3>How ATS-ready are your skills?</h3>
+      <p>Type a few skills you have (comma separated) and see an instant mini keyword check — the full analyzer inside compares your whole resume against a real job description.</p>
+      <div class="demo-input">
+        <input id="demoSkills" type="text" placeholder="e.g. JavaScript, React, SQL, Excel" aria-label="Your skills, comma separated" />
+        <button type="button" class="btn-link" id="demoBtn">Check my score</button>
+      </div>
+      <p class="hint" style="margin-top:12px">Demo only — sign up free for the full AI analysis with missing-keyword fixes.</p>
+    </div>
+    <div class="demo-result" aria-live="polite">
+      <div class="demo-dial" id="demoDial" style="--p:0"><b id="demoScore">–</b></div>
+      <div>
+        <strong id="demoVerdict" style="font-family:var(--font-display);font-size:19px">Your score will appear here</strong>
+        <div class="demo-kws" id="demoKws" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section reveal">
+  <div class="section-head"><span class="eyebrow butter">How it works</span>
+    <h2>From blank page to shortlisted</h2><p>Three steps. Ten minutes. One resume that works as hard as you do.</p></div>
+  <div class="how-it-works">
+    <div><div class="step-num">01</div><h3>Pick a template</h3><p>Filter by ATS-friendly, reference layouts, tech, executive or creative — every preview uses real sample data.</p></div>
+    <div><div class="step-num">02</div><h3>Build with AI help</h3><p>Auto-fill from a file, tweak accent colors and fonts, watch the live preview update instantly.</p></div>
+    <div><div class="step-num">03</div><h3>Analyze &amp; download</h3><p>Check your ATS score against the job post, fix the gaps, export PDF or Word in your chosen layout.</p></div>
+  </div>
 </section>
 
 <section class="section reveal" id="pricing">
-  <div class="section-head"><h2>Simple pricing</h2><p>Start free. Upgrade when you're applying seriously.</p></div>
+  <div class="section-head"><span class="eyebrow lav">Pricing</span>
+    <h2>Simple, honest pricing</h2><p>Start free. Upgrade when you're applying seriously.</p></div>
   <div class="pricing">
-    <div class="price-card"><h3>Free</h3><div class="price">₹0<small> forever</small></div>
+    <div class="price-card"><p class="plan">Free</p><div class="price">₹0<small> forever</small></div>
       <ul><li>3 saved resumes</li><li>All ATS-friendly templates</li><li>ATS score analysis</li><li>PDF download</li></ul>
       <a class="btn-link ghost" href="signup.html">Start free</a></div>
-    <div class="price-card popular"><h3>Pro ⭐</h3><div class="price">₹299<small>/month</small></div>
-      <ul><li>Unlimited resumes &amp; versions</li><li>All 16 templates + accent colors</li><li>Unlimited AI analysis &amp; chat</li><li>PDF + Word export</li><li>Priority AI models</li></ul>
+    <div class="price-card popular"><p class="plan">Pro ⭐ Most loved</p><div class="price">₹299<small>/month</small></div>
+      <ul><li>Unlimited resumes &amp; versions</li><li>All 24 templates + accent colors</li><li>Unlimited AI analysis &amp; chat</li><li>PDF + Word export</li><li>Priority AI models</li></ul>
       <a class="btn-link" href="signup.html">Go Pro</a></div>
-    <div class="price-card"><h3>Team</h3><div class="price">₹999<small>/month</small></div>
+    <div class="price-card"><p class="plan">Team</p><div class="price">₹999<small>/month</small></div>
       <ul><li>Everything in Pro</li><li>5 seats for your placement cell</li><li>Shared template library</li><li>Admin dashboard</li></ul>
       <a class="btn-link ghost" href="signup.html">Contact us</a></div>
   </div>
 </section>
 
 <section class="section reveal">
-  <div class="section-head"><h2>Loved by job seekers</h2></div>
+  <div class="section-head"><span class="eyebrow pink">Happy job seekers</span><h2>Loved by people like you</h2></div>
   <div class="testimonials">
-    <div class="testimonial"><div class="stars">★★★★★</div><p>“My ATS score went from 54 to 91 after fixing the missing keywords it pointed out. Got two interview calls the same week.”</p><footer>Ananya R. · Frontend Developer</footer></div>
-    <div class="testimonial"><div class="stars">★★★★★</div><p>“The Tech ATS template plus AI auto-fill built my whole resume in ten minutes. It actually looks premium.”</p><footer>Rohan M. · Final-year student</footer></div>
-    <div class="testimonial"><div class="stars">★★★★★</div><p>“Finally a builder that shows the live preview, autosaves, and exports a PDF that parsers can read.”</p><footer>Sara K. · Data Analyst</footer></div>
+    <div class="testimonial"><div class="stars">★★★★★</div><p>“My ATS score went from 54 to 91 after fixing the missing keywords it pointed out. Got two interview calls the same week.”</p><b>Ananya R.</b> · Frontend Developer</div>
+    <div class="testimonial"><div class="stars">★★★★★</div><p>“The templates actually look like the real resumes recruiters shortlist. AI auto-fill built mine in ten minutes.”</p><b>Rohan M.</b> · Final-year student</div>
+    <div class="testimonial"><div class="stars">★★★★★</div><p>“Finally a builder that feels joyful to use — live preview, autosave, and a PDF that parsers can read.”</p><b>Sara K.</b> · Data Analyst</div>
   </div>
 </section>
 
 <section class="section reveal">
-  <div class="section-head"><h2>Frequently asked questions</h2></div>
+  <div class="section-head"><span class="eyebrow coral">Questions</span><h2>Frequently asked questions</h2></div>
   <div class="faq">
-    <details><summary>What makes a template ATS-friendly?</summary><p>Single column layout, standard section headings like “Experience” and “Skills”, normal fonts, and real selectable text — no tables, icons, or graphics that confuse parsers. Our ATS-safe templates follow all of these rules.</p></details>
-    <details><summary>How does the ATS score work?</summary><p>Paste your resume and the job description. AI grades parseability, keyword match, content quality, and quantified impact, then shows exactly which keywords you're missing.</p></details>
+    <details><summary>What makes a template ATS-friendly?</summary><p>Single column layout, standard section headings like “Experience” and “Skills”, normal fonts, and real selectable text — no tables or graphics that confuse parsers. Our ATS-safe templates follow all of these rules, and each one shows its parse score.</p></details>
+    <details><summary>How does the ATS score work?</summary><p>Paste your resume and the job description. AI grades parseability, keyword match, content quality, and quantified impact, then shows exactly which keywords you're missing and how to fix them.</p></details>
+    <details><summary>Can I download in the exact template I picked?</summary><p>Yes — PDF and Word exports render your chosen template's layout, headings, and accent color, with clean A4 page breaks and selectable text.</p></details>
     <details><summary>Can I tailor one resume per job?</summary><p>Yes — keep a base resume and create tailored versions with a target job title and description for each application. Everything autosaves.</p></details>
     <details><summary>Is my data safe?</summary><p>Your resumes are stored in your account only, passwords are hashed, and downloads are generated from your own data.</p></details>
   </div>
 </section>
 
 <section class="section reveal">
-  <div class="cta-band"><h2>Your next job starts with a better resume</h2><p>Join free today — build, analyze, and download in minutes.</p>
+  <div class="cta-band"><h2>Your next job starts with a better resume</h2><p>Join free today — build, analyze, and download in minutes. No credit card, no boring templates.</p>
   <a class="btn-link" href="signup.html">Create my resume →</a></div>
 </section>
 
 <footer class="site-footer">
-  <span><strong>ResumeAI</strong> · Build, analyze, and download a resume that gets past ATS filters.</span>
-  <span><a href="#templates">Templates</a> · <a href="#pricing">Pricing</a> · <a href="login.html">Login</a></span>
+  <span><strong>ResumeAI</strong> · Build, analyze, and download a resume that gets past ATS filters — beautifully.</span>
+  <span><a href="#templates">Templates</a><a href="#pricing">Pricing</a><a href="login.html">Login</a><a href="signup.html">Sign Up</a></span>
 </footer>
 <script src="js/api.js"></script>
+<script src="js/sample-resume-data.js"></script>
+<script src="js/resume-templates.js"></script>
+<script>
+(function(){
+  var words=['Software Engineer','Data Analyst','Product Designer','SOC Analyst','Consultant','Medical Technologist','Fresher','Executive','Marketing Lead','Backend Developer','Academic','Creative Professional'];
+  var track=document.getElementById('marqueeTrack');
+  if(track){var html=words.map(function(w){return '<span>'+w+'</span>'}).join('');track.innerHTML=html+html;}
+  var car=document.getElementById('templateCarousel');
+  if(car&&typeof TEMPLATE_CATALOG!=='undefined'){
+    var featured=['ref-sidebar-analyst','ref-teal-consultant','modern-ats','ref-classic-serif','ref-teal-creative','tech-ats','ref-dense-engineer','elegant-ats','ref-nasa-engineering','executive-ats','ref-medical','ref-academic'];
+    featured.forEach(function(id){
+      var tpl=TEMPLATE_CATALOG.find(function(t){return t.id===id});if(!tpl)return;
+      var a=document.createElement('a');a.className='showcase-card';a.href='signup.html';
+      a.setAttribute('aria-label','Start with the '+tpl.name+' template');
+      a.innerHTML='<div class="thumb"><div class="thumb-scale-wrapper"></div></div><b></b><br/><small></small>';
+      a.querySelector('b').textContent=tpl.name;
+      a.querySelector('small').textContent=(ATS_SAFE_TEMPLATES.includes(tpl.id)?'🟢 ATS-SAFE':'🎨 VISUAL')+' · score '+tpl.ats;
+      a.querySelector('.thumb-scale-wrapper').innerHTML=renderResumeTemplate(tpl.id,SAMPLE_RESUME_DATA);
+      car.appendChild(a);
+    });
+    var scale=function(){car.querySelectorAll('.thumb').forEach(function(th){
+      var w=th.querySelector('.thumb-scale-wrapper');if(w&&th.clientWidth)w.style.transform='scale('+(th.clientWidth/700)+')';});};
+    scale();window.addEventListener('resize',scale);
+    var step=function(dir){car.scrollBy({left:dir*560,behavior:'smooth'});};
+    document.getElementById('carPrev').addEventListener('click',function(){step(-1)});
+    document.getElementById('carNext').addEventListener('click',function(){step(1)});
+  }
+  var wanted=['javascript','react','node.js','sql','python','aws','docker','excel','communication','leadership','git','data analysis'];
+  var btn=document.getElementById('demoBtn');
+  function runDemo(){
+    var raw=document.getElementById('demoSkills').value||'';
+    var mine=raw.split(',').map(function(s){return s.trim().toLowerCase()}).filter(Boolean);
+    var hits=wanted.filter(function(w){return mine.some(function(m){return m===w||w.indexOf(m)>-1||m.indexOf(w)>-1})});
+    var score=mine.length?Math.min(96,Math.round(38+hits.length/wanted.length*58+Math.min(mine.length,8))):0;
+    var dial=document.getElementById('demoDial'),num=document.getElementById('demoScore');
+    var t0=performance.now();
+    (function tick(t){var p=Math.min(1,(t-t0)/900);var v=Math.round(score*(1-Math.pow(1-p,3)));
+      dial.style.setProperty('--p',v);num.textContent=mine.length?v:'–';
+      if(p<1)requestAnimationFrame(tick);})(t0);
+    document.getElementById('demoVerdict').textContent=!mine.length?'Type a few skills to see your score':
+      score>=80?'Excellent — very ATS-ready! 🎉':score>=60?'Good start — a few keywords to add':'Keep going — add more in-demand skills';
+    document.getElementById('demoKws').innerHTML=
+      hits.map(function(h){return '<span class="hit">✓ '+h+'</span>'}).join('')+
+      wanted.filter(function(w){return hits.indexOf(w)===-1}).slice(0,5).map(function(m){return '<span class="miss">+ add '+m+'</span>'}).join('');
+  }
+  if(btn){btn.addEventListener('click',runDemo);
+    document.getElementById('demoSkills').addEventListener('keydown',function(e){if(e.key==='Enter')runDemo();});}
+})();
+</script>
 <script src="js/chat-widget.js"></script>
 <script src="js/theme.js"></script>
 </body>

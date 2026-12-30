@@ -21,7 +21,7 @@ function buildCards() {
       <div class="template-preview-thumb" data-thumb></div>
       <strong></strong>
       <span class="${atsSafe ? 'badge-ats' : 'badge-visual'}">${atsSafe ? '🟢 ATS-Safe' : '🎨 Visual'}</span>
-      <span class="badge-score">ATS ${tpl.ats}</span>
+      <span class="badge-score">ATS ${tpl.ats}</span>${tpl.cat.includes('reference') ? '<span class="badge-ref">⭐ Reference</span>' : ''}
       <p class="hint" style="margin-top:8px"></p>
       <button type="button" class="secondary-btn view-full-btn">🔍 View Full Size</button>`;
     card.querySelector('strong').textContent = tpl.name;
